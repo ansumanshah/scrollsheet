@@ -62,6 +62,11 @@ import {
   DrawerSelectableTextSheet,
   DrawerNonceSheet,
   DrawerOnReleaseFalseSheet,
+  DrawerAlwaysOpenNonModalSheet,
+  DrawerControlledNonModalSheet,
+  DrawerScrollableSheet,
+  DrawerInputSheet,
+  DrawerControlledNestedSheet,
 } from "./drawer";
 import { DialogAcceptanceModal, DialogNonceModal } from "./dialog";
 import { FlickSheets, FooterSheets } from "./footer";
@@ -74,6 +79,10 @@ import {
 } from "./toast";
 
 export function App() {
+  // An always-open drawer would be dialog 0 for every other spec, so it gets its own page.
+  if (new URLSearchParams(location.search).get("fixture") === "always-open-drawer") {
+    return <DrawerAlwaysOpenNonModalSheet />;
+  }
   return (
     <main className="page">
       <h1>scrollsheet e2e fixtures</h1>
@@ -181,6 +190,10 @@ export function App() {
         <DrawerDirectionSheet direction="left" trigger="Drawer direction left sheet" />
         <DrawerDirectionSheet direction="right" trigger="Drawer direction right sheet" />
         <DrawerNestedRootSheet />
+        <DrawerControlledNonModalSheet />
+        <DrawerScrollableSheet />
+        <DrawerInputSheet />
+        <DrawerControlledNestedSheet />
         <DrawerContentAsChildSheet />
         <DrawerContentAsChildFragmentSheet />
         <SonnerFixture />
