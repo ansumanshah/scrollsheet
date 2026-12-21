@@ -25,7 +25,7 @@
     "build": "bun build src/cli.ts --target node --outfile dist/cli.js --external jscodeshift --banner '#!/usr/bin/env node' && chmod +x dist/cli.js"
   },
   "dependencies": {
-    "jscodeshift": "^17.4.0"
+    "jscodeshift": "^17.4.1"
   },
   "devDependencies": {
     "@types/jscodeshift": "^17.3.0"
