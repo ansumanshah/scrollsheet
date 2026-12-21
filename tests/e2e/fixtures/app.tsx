@@ -13,6 +13,7 @@ import {
   ControlledSheet,
   MultiViewSheet,
   MorphPressSheet,
+  PortaledChildSheet,
   FillSheet,
   FullHeightSheet,
   NoTravelSheet,
@@ -137,6 +138,8 @@ export function App() {
         <ControlledSheet />
         <MultiViewSheet />
         <MorphPressSheet />
+        <PortaledChildSheet modal />
+        <PortaledChildSheet modal={false} />
         <FillSheet />
         <AsChildSheet />
         <ReopenSheet />
