@@ -226,6 +226,9 @@ test("a controlled index set while the viewer is closing opens that photo once t
   await page.goto("/registry?lightbox=controlled");
   await openPhoto(page, 1);
   await page.keyboard.press("Escape");
+  // The parent hears null when the photo is hidden, which is before the close
+  // morph ends. An index set earlier than that is paged to and then closed over.
+  await expect(page.getByTestId("lightbox-index")).toHaveText("none", { timeout: TIMEOUT });
   await page.evaluate(() => (window as unknown as { setLightbox: (i: number) => void }).setLightbox(2));
   await expect(counter(page)).toHaveText("3 / 4", { timeout: TIMEOUT });
   await noActiveTransition(page);
