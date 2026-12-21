@@ -45,7 +45,7 @@ jobs:
       # npm has no undo: a tag that disagrees with the manifest would publish a
       # version nobody can trace back to its tag.
       - name: Check the tag matches the package version
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         run: |
           tag_version="${GITHUB_REF_NAME#v}"
           pkg_version="$(bun --print "require('./packages/scrollsheet/package.json').version")"
@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
       - name: Check the tag is on main
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         run: |
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
@@ -62,7 +62,7 @@ jobs:
             exit 1
           fi
       - name: Check the changelog has this version
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         run: grep -q "^## ${GITHUB_REF_NAME#v} - " CHANGELOG.md
 
       - run: bun install --frozen-lockfile --filter=scrollsheet --filter=scrollsheet-codemod
@@ -75,25 +75,34 @@ jobs:
       - run: bun run pack:check
 
       - name: Rehearsal, pack only
-        if: github.ref_type != 'tag'
+        if: github.event_name != 'push'
         working-directory: packages/scrollsheet
         run: npm pack --dry-run
 
       # A prerelease must not move `latest`.
       - name: Publish
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         working-directory: packages/scrollsheet
         run: |
+          # A re-run after the release step failed finds the version already published.
+          if npm view "scrollsheet@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "already published, skipping"
+            exit 0
+          fi
           case "$GITHUB_REF_NAME" in
             *-*) npm publish --provenance --access public --tag beta ;;
             *) npm publish --provenance --access public --tag latest ;;
           esac
 
       - name: Create the GitHub release from the changelog entry
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '$0 ~ "^## " v " - " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          case "$GITHUB_REF_NAME" in
+            *-*) prerelease=--prerelease ;;
+            *) prerelease= ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag $prerelease

@@ -111,6 +111,9 @@ sheet's dialog, the scroll-snap track, and the zoom container's sizing. Every pa
 `data-slot="lightbox-*"` attribute (`content`, `track`, `slide`, `zoom`, `media`, `photo`,
 `topbar`, `counter`, `nav`, `caption`, `strip`, `grid`, `thumb`) for your own selectors.
 
+The backdrop and chrome rules use `:has()`, which Firefox supports from version 121. Older
+Firefox shows the viewer with the sheet's default backdrop.
+
 ## Accessibility
 
 - The viewer is a modal dialog named "Photo viewer". The track is a labeled carousel group,
