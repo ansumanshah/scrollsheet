@@ -41,7 +41,7 @@ transition ends).
 | `onEscapeKeyDown={(e) => e.preventDefault()}` | `escapeDismissible={false}` on `Dialog.Root` |
 | `onOpenAutoFocus` / `onCloseAutoFocus` / `onFocusOutside` | drop them; native `showModal()` owns focus, `autofocus` on a field overrides the initial target |
 | `forceMount` | drop it; the open lifecycle owns mount timing |
-| `Portal container={...}` | drop it; the `<dialog>` top layer replaces portaling |
+| `Portal container={...}` | drop it; the `<dialog>` top layer replaces portaling. A Radix `Select` or `Popover` inside the dialog needs its own `container`: see [popups in a sheet](/docs/advanced/popups-in-a-sheet/) |
 | `Overlay` with overlay CSS | keep the element (it renders nothing); restyle the real backdrop via `.scrollsheet-backdrop` or `--scrollsheet-backdrop` |
 
 Each unsupported prop warns once in development with a suggested replacement. Production
