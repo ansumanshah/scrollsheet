@@ -219,3 +219,17 @@ test("in a right-to-left page it opens on the pressed photo and still pages", as
   await page.keyboard.press("ArrowRight");
   await expect(counter(page)).toHaveText("4 / 4", { timeout: TIMEOUT });
 });
+
+test("a controlled index set while the viewer is closing opens that photo once the close is done", async ({
+  page,
+}) => {
+  await page.goto("/registry?lightbox=controlled");
+  await openPhoto(page, 1);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (window as unknown as { setLightbox: (i: number) => void }).setLightbox(2));
+  await expect(counter(page)).toHaveText("3 / 4", { timeout: TIMEOUT });
+  await noActiveTransition(page);
+  await page.keyboard.press("Escape");
+  await expect(viewer(page)).toHaveCount(0, { timeout: TIMEOUT });
+  await expect(page.getByTestId("lightbox-index")).toHaveText("none");
+});

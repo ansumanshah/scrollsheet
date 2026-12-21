@@ -664,15 +664,23 @@ function Lightbox({ items, children, index: indexProp, onIndexChange, labels: la
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, last])
 
-  // Controlled mode: follow the parent's index.
+  // Controlled mode: follow the parent's index. Only a change from the parent
+  // drives this, plus one retry when the close it arrived during has finished.
+  // NaN never equals a prop, so the first run counts as a change.
+  const seenProp = React.useRef<number | null | undefined>(NaN)
+  const retryOpen = React.useRef(false)
   React.useEffect(() => {
-    if (indexProp === undefined || indexProp === index) return
+    const changed = seenProp.current !== indexProp
+    seenProp.current = indexProp
+    const retry = retryOpen.current && !changed
+    retryOpen.current = false
+    if (indexProp === undefined || indexProp === index || !(changed || retry)) return
     if (indexProp === null) closeViewer()
-    else if (index === null) openAt(indexProp)
-    else goTo(indexProp)
-    // Only a change from the parent should drive this.
+    else if (index !== null) goTo(indexProp)
+    else if (sheetOpen) retryOpen.current = true
+    else openAt(indexProp)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [indexProp])
+  }, [indexProp, sheetOpen])
 
   const reported = React.useRef<number | null>(null)
   React.useEffect(() => {

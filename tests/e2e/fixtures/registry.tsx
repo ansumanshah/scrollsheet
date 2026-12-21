@@ -70,6 +70,9 @@ function Fixtures() {
   const [ran, setRan] = React.useState("none");
   const [picked, setPicked] = React.useState("none");
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    (window as unknown as { setLightbox: typeof setLightboxIndex }).setLightbox = setLightboxIndex;
+  }, []);
   const [fruit, setFruit] = React.useState(["banana", "m"]);
   const [date, setDate] = React.useState<Date | null>(new Date(2024, 0, 31));
   const commands = React.useMemo(
@@ -152,13 +155,20 @@ function Fixtures() {
           locale="en-US"
           title="Birthday"
         />
-        <LightboxGrid items={PHOTOS} onIndexChange={(i) => setLightboxIndex(i)} />
+        <LightboxGrid
+          items={PHOTOS}
+          // ?lightbox=controlled drives the viewer from this state; window.setLightbox is the parent's hand.
+          index={controlledLightbox ? lightboxIndex : undefined}
+          onIndexChange={(i) => setLightboxIndex(i)}
+        />
         <output data-testid="lightbox-index">{lightboxIndex ?? "none"}</output>
         <output data-testid="date-value">{date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}` : "none"}</output>
       </div>
     </main>
   );
 }
+
+const controlledLightbox = new URLSearchParams(location.search).get("lightbox") === "controlled";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) throw new Error("scrollsheet registry fixtures: missing #root");

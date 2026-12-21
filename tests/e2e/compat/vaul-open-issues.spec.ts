@@ -106,7 +106,7 @@ test.describe("vaul open issues", () => {
     await touchDrag(page, x, [...range(mid + 150, mid - 150, -15), ...range(mid - 150, mid + 150, 15)]);
     await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(1);
     await expect(dialog).toHaveAttribute("data-scrollsheet-state", "open");
-    await page.waitForTimeout(1000); // a second swipe inside ~0.5s of the first lands on the previous gesture's momentum
+    await page.waitForTimeout(1000); // emulated touch that lands during the first gesture's fling leaves Chromium's scroller off its snap point, with no library state involved
 
     // Gesture 2: a plain downward drag from the top must dismiss on the first try.
     await touchDrag(page, x, range(mid - 100, mid + 300, 20));
