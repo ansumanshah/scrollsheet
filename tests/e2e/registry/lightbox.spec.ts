@@ -206,3 +206,16 @@ test.describe("lightbox with reduced motion", () => {
     expect(await page.evaluate(() => (window as unknown as { transitions: number }).transitions)).toBe(0);
   });
 });
+
+test("in a right-to-left page it opens on the pressed photo and still pages", async ({ page }) => {
+  await page.goto("/registry");
+  await page.evaluate(() => (document.documentElement.dir = "rtl"));
+  await openPhoto(page, 3);
+  await settled(page);
+  const shown = await viewer(page)
+    .locator("[data-slot=lightbox-track]")
+    .evaluate((track) => Math.round(track.scrollLeft / track.clientWidth));
+  expect(shown).toBe(2);
+  await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText("4 / 4", { timeout: TIMEOUT });
+});

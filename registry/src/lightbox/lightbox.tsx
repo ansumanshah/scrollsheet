@@ -123,7 +123,7 @@ ${OPEN_DIALOG}:not(:has(${S("track")})) .scrollsheet-backdrop{opacity:0;transiti
 @starting-style{.scrollsheet-dialog[data-scrollsheet-state=open] ${CONTENT}:not([data-lightbox-morph]){opacity:0}}
 @media (prefers-reduced-motion:no-preference){${CONTENT}:not([data-lightbox-morph]){transition:opacity var(--lightbox-fade-dur) ease-out}}
 ${CONTENT} [data-scrollsheet-body]{display:flex;flex-direction:column;flex:1;min-height:0}
-${S("track")}{flex:1;min-height:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-block:calc(64px + env(safe-area-inset-top,0px)) calc(80px + env(safe-area-inset-bottom,0px))}
+${S("track")}{direction:ltr;flex:1;min-height:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-block:calc(64px + env(safe-area-inset-top,0px)) calc(80px + env(safe-area-inset-bottom,0px))}
 @media (min-width:768px){${S("track")}{margin-bottom:calc(124px + env(safe-area-inset-bottom,0px))}}
 ${S("track")}[data-zoomed]{overflow-x:hidden}
 ${S("track")}::-webkit-scrollbar,${S("zoom")}::-webkit-scrollbar{display:none}
@@ -623,6 +623,9 @@ function Lightbox({ items, children, index: indexProp, onIndexChange, labels: la
   const step = (delta: number) => goTo(Math.min(last, Math.max(0, (index ?? 0) + delta)))
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // A field or control inside the viewer that handles the key keeps it.
+    const target = event.target instanceof Element ? event.target : null
+    if (event.defaultPrevented || target?.closest("input, textarea, select, [contenteditable]")) return
     if (event.ctrlKey || event.metaKey || event.altKey || trackRef.current?.closest("[data-lightbox-pulling]")) return
     const controls = zoomControls.current
     const key = event.key
@@ -652,6 +655,14 @@ function Lightbox({ items, children, index: indexProp, onIndexChange, labels: la
     document.addEventListener("keydown", listener)
     return () => document.removeEventListener("keydown", listener)
   }, [open])
+
+  // Photos removed while open: stay on the last one left, or close.
+  React.useEffect(() => {
+    if (index === null || index <= last) return
+    if (last < 0) closeViewer()
+    else setIndex(last)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, last])
 
   // Controlled mode: follow the parent's index.
   React.useEffect(() => {
