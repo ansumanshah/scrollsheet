@@ -46,6 +46,8 @@ jobs:
       # Build before test: tests/unit/use-client.test.ts guards the "use
       # client" banner by reading dist/*.mjs, which only exists post-build.
       - run: bun run build
+      # After build: it reads the emitted declarations.
+      - run: bun run check:api
       - run: bun run test
       - run: bun run size
       - run: bun run pack:check
@@ -104,6 +106,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       browsers: ${{ steps.filter.outputs.browsers }}
+      playwright: ${{ steps.filter.outputs.playwright }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -118,17 +121,18 @@ jobs:
             browsers=false
           fi
           echo "browsers=$browsers" >> "$GITHUB_OUTPUT"
+          echo "playwright=$(grep -oE '"@playwright/test@[0-9.]+' bun.lock | head -1 | cut -d@ -f3)" >> "$GITHUB_OUTPUT"
 
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Browsers and their system packages ship in the image; installing WebKit's
-    # took longer than its tests. tests/unit/ci-playwright-image.test.ts keeps
-    # this tag on the installed @playwright/test version.
+    # took longer than its tests. The tag comes from the lockfile, so a
+    # dependency update that bumps @playwright/test moves the image with it.
     needs: changes
     # Required checks need every matrix name, and a skipped job doesn't report
     # them, so docs-only changes run this job with its steps skipped.
-    container: ${{ needs.changes.outputs.browsers == 'true' && fromJSON('{"image":"mcr.microsoft.com/playwright:v1.64.1-noble","options":"--user 1001"}') || null }}
+    container: ${{ needs.changes.outputs.browsers == 'true' && fromJSON(format('{{"image":"mcr.microsoft.com/playwright:v{0}-noble","options":"--user 1001"}}', needs.changes.outputs.playwright)) || null }}
     strategy:
       fail-fast: false
       matrix:
@@ -165,6 +169,9 @@ jobs:
         if: needs.changes.outputs.browsers == 'true'
       - run: bun run test:e2e -- --project=${{ matrix.project }}
         if: needs.changes.outputs.browsers == 'true'
+      - name: Report tests that passed only on retry
+        if: always() && needs.changes.outputs.browsers == 'true'
+        run: bun scripts/report-flaky.ts
 
   docs:
     runs-on: ubuntu-latest

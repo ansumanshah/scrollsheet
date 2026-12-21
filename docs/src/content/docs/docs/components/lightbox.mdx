@@ -1,0 +1,128 @@
+---
+title: Lightbox
+description: A full-screen photo viewer with swipe paging, pinch and wheel zoom, pull to dismiss, and a thumbnail morph, built on Sheet.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A lightbox opens a photo from a grid and pages to the next one without closing. This item is
+the [photo lightbox recipe](/docs/presentation/lightbox/) packaged as one file: a full-detent
+`Sheet` with `disableDrag`, a horizontal scroll-snap track for paging, and a View Transition
+that carries the photo out of its thumbnail and back. It adds nothing to the `scrollsheet`
+bundle; the file lives in your project.
+
+```sh
+bunx shadcn@latest add https://scrollsheet.dev/r/lightbox.json
+```
+
+## Usage
+
+The one-tag version renders a three-column grid of square thumbnails:
+
+```tsx
+import { LightboxGrid } from "@/components/ui/lightbox"
+
+const photos = [
+  {
+    id: "ridge",
+    src: "/photos/ridge.jpg",
+    thumb: "/photos/ridge-thumb.jpg",
+    alt: "Snow-covered ridge above the trail",
+    width: 1600,
+    height: 1067,
+    title: "Base camp trail",
+    description: "Khumjung, Nepal",
+  },
+  // ...
+]
+
+<LightboxGrid items={photos} />
+```
+
+To render your own grid, use `Lightbox` and call `open` from your triggers. Pass the pressed
+element so the photo morphs out of it, and spread `thumbnail(index)` on every trigger so the
+close morph and focus return go to the photo that is on screen when the viewer closes:
+
+```tsx
+import { Lightbox } from "@/components/ui/lightbox"
+
+<Lightbox items={photos}>
+  {(api) => (
+    <ul className="flex gap-2">
+      {photos.map((photo, i) => (
+        <li key={photo.id}>
+          <button
+            type="button"
+            aria-label={`Open ${photo.title}`}
+            {...api.thumbnail(i)}
+            onClick={(event) => api.open(i, event.currentTarget)}
+          >
+            <img src={photo.thumb} alt="" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )}
+</Lightbox>
+```
+
+<div className="table-scroll prop-table">
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `items` | `LightboxItem[]` | required. `{ id, src, alt, width, height, thumb?, title?, description? }` |
+| `children` | `(api) => ReactNode` | required on `Lightbox`. `api.open(index, thumbnail?)` and `api.thumbnail(index)` |
+| `index` / `onIndexChange` | `number \| null` | uncontrolled. `null` means closed. Setting a number opens or pages the viewer |
+| `labels` | `Partial<LightboxLabels>` | English. Accessible names for the viewer, buttons, and thumbnails |
+| `className` | `string` | none. `LightboxGrid` only, added to the grid |
+
+</div>
+
+`width` and `height` are the intrinsic size of `src`. The stage fits the photo at that aspect
+ratio, and zoom scales from it. `thumb` falls back to `src`.
+
+## Gestures and keys
+
+| Viewer state | Behavior |
+| --- | --- |
+| At 1× | Swipe sideways to page. Pull down on touch, or scroll down on a trackpad, past 112px to close. A shorter pull springs back. |
+| Zoomed | Pinch, double-tap, ctrl+wheel, or the zoom buttons. The photo pans with native two-axis scrolling. Paging and pull-to-close wait until the photo is back at 1×. |
+| Keyboard | Left and Right page (they pan when zoomed), Home and End jump to the ends, `+` and `-` zoom, `0` resets, Escape closes. |
+
+The counter, caption, and thumbnail strip read the active photo from the track's scroll
+position, so they follow a swipe while it is still moving. The strip shows from 768px up.
+
+## Motion
+
+- Opening waits up to 500ms for the full photo to decode, so the View Transition never captures
+  a blank frame. Hovering, pressing, or focusing a registered thumbnail starts that decode early.
+- The open morph runs on the sheet's own spring, compiled to a CSS `linear()` curve with
+  `spring()` from `scrollsheet`. The top bar and caption fade in a beat later.
+- The sheet stays mounted until the close morph finishes, so the backdrop does not drop out
+  from under the photo.
+- Without the View Transitions API, the viewer fades in and out. With
+  `prefers-reduced-motion: reduce`, it opens and closes with no animation.
+
+## Styling
+
+Visual styles are Tailwind classes. The rules Tailwind cannot write live in one `<style>`
+element inside the component: the `::view-transition-*` pseudo-elements, `:has()` rules on the
+sheet's dialog, the scroll-snap track, and the zoom container's sizing. Every part carries a
+`data-slot="lightbox-*"` attribute (`content`, `track`, `slide`, `zoom`, `media`, `photo`,
+`topbar`, `counter`, `nav`, `caption`, `strip`, `grid`, `thumb`) for your own selectors.
+
+The backdrop and chrome rules use `:has()`, which Firefox supports from version 121. Older
+Firefox shows the viewer with the sheet's default backdrop.
+
+## Accessibility
+
+- The viewer is a modal dialog named "Photo viewer". The track is a labeled carousel group,
+  and slides other than the active one are `aria-hidden`.
+- The counter is a polite live region, so paging is announced.
+- Focus returns to the thumbnail of the photo that was active at close, which may differ from
+  the one that opened the viewer.
+
+<Aside type="note">
+  The previous and next buttons and the strip are disabled while a photo is zoomed, the same
+  rule swipes follow. Reset with `0` or the zoom-out button first.
+</Aside>

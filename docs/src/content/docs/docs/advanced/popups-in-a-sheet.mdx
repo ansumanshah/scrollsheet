@@ -1,0 +1,65 @@
+---
+title: Use a select, popover, or tooltip inside a sheet
+description: 'Popup libraries portal to the body, which a modal sheet covers and makes inert. Portal the popup into the sheet host so it shares the top layer.'
+---
+
+Radix, Base UI, Floating UI and most other popup libraries render their popup in a portal on
+`document.body`. A modal sheet is a native `<dialog>` in the browser's top layer. Everything
+outside it is inert and paints underneath, so a popup on the body is covered and cannot be
+clicked. No `z-index` changes that.
+
+Portal the popup into the sheet's host element instead. It then sits in the same top layer,
+above the panel, and stays interactive.
+
+## 1. Get the host element
+
+`Sheet.Content` forwards its ref to the panel. The host is the panel's closest
+`.scrollsheet-dialog` ancestor. Keep it in state so the popup renders once the sheet has mounted.
+
+```tsx
+const [host, setHost] = React.useState<HTMLElement | null>(null);
+
+<Sheet.Content
+  ref={(panel) => setHost(panel?.closest<HTMLElement>('.scrollsheet-dialog') ?? null)}
+>
+  {/* fields */}
+</Sheet.Content>
+```
+
+## 2. Pass it as the portal container
+
+Every popup library has a prop for this.
+
+| Library | Where the host goes |
+| --- | --- |
+| Radix (`Select`, `Popover`, `DropdownMenu`, `Tooltip`) | `<Select.Portal container={host}>` |
+| Base UI | `<Select.Portal container={host}>` |
+| Floating UI | `<FloatingPortal root={host}>` |
+| `createPortal` | `createPortal(popup, host)` |
+
+```tsx
+<Select.Root>
+  <Select.Trigger />
+  <Select.Portal container={host}>
+    <Select.Content>{/* items */}</Select.Content>
+  </Select.Portal>
+</Select.Root>
+```
+
+A mouse press on a button, link or form field never starts a sheet drag. If your trigger is
+some other element, add `data-scrollsheet-no-drag` to it.
+
+## What to expect
+
+- A press on the popup does not drag or dismiss the sheet. The popup is outside the panel.
+- In a `modal={false}` sheet the page is not inert, so a popup left on the body works. It
+  paints under the sheet where the two overlap. If you portal it into the host there, give the
+  popup `pointer-events: auto`, because a non-modal host passes clicks through to the page.
+- Without native `<dialog>` support the sheet has no top layer and no `.scrollsheet-dialog`
+  host. The ref resolves to `null`, and the library falls back to its own body portal, which is
+  correct there.
+- Escape reaches the sheet unless the popup library stops it, so one press can close both. Most
+  libraries let you handle the popup's Escape event; stop it there if you want two presses.
+- This recipe is tested with a plain `createPortal` popup, not against each library above.
+- On a phone, consider the [mobile select](/docs/components/mobile-select/) for long lists. It
+  opens a second sheet in place of a floating popup.

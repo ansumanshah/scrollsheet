@@ -1,0 +1,108 @@
+name: Release
+
+# Publishes `scrollsheet` when the maintainer pushes a `vX.Y.Z` tag, and at no
+# other time. Authentication is npm trusted publishing (OIDC), so the repository
+# holds no npm token, and every version carries a provenance attestation tying
+# the tarball to this commit and run. The trusted publisher on npmjs.com names
+# this file: renaming it breaks publishing until that setting is updated.
+#
+# Running it by hand from the Actions tab is a rehearsal. It verifies and packs,
+# and never publishes.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The whole history, to prove the tag is on main.
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      # npm does the publish: trusted publishing needs npm 11.5.1 or newer.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # npm has no undo: a tag that disagrees with the manifest would publish a
+      # version nobody can trace back to its tag.
+      - name: Check the tag matches the package version
+        if: github.event_name == 'push'
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          pkg_version="$(bun --print "require('./packages/scrollsheet/package.json').version")"
+          if [ "$tag_version" != "$pkg_version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME says $tag_version, package.json says $pkg_version"
+            exit 1
+          fi
+      - name: Check the tag is on main
+        if: github.event_name == 'push'
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA is not on main"
+            exit 1
+          fi
+      - name: Check the changelog has this version
+        if: github.event_name == 'push'
+        run: grep -q "^## ${GITHUB_REF_NAME#v} - " CHANGELOG.md
+
+      - run: bun install --frozen-lockfile --filter=scrollsheet --filter=scrollsheet-codemod
+      - run: bun run typecheck
+      - run: bun run check:deps
+      - run: bun run build
+      - run: bun run check:api
+      - run: bun run test
+      - run: bun run size
+      - run: bun run pack:check
+
+      - name: Rehearsal, pack only
+        if: github.event_name != 'push'
+        working-directory: packages/scrollsheet
+        run: npm pack --dry-run
+
+      # A prerelease must not move `latest`.
+      - name: Publish
+        if: github.event_name == 'push'
+        working-directory: packages/scrollsheet
+        run: |
+          # A re-run after the release step failed finds the version already published.
+          if npm view "scrollsheet@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "already published, skipping"
+            exit 0
+          fi
+          case "$GITHUB_REF_NAME" in
+            *-*) npm publish --provenance --access public --tag beta ;;
+            *) npm publish --provenance --access public --tag latest ;;
+          esac
+
+      - name: Create the GitHub release from the changelog entry
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## " v " - " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > notes.md
+          case "$GITHUB_REF_NAME" in
+            *-*) prerelease=--prerelease ;;
+            *) prerelease= ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag $prerelease

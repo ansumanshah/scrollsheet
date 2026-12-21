@@ -115,6 +115,66 @@ test.describe("picker-wheel", () => {
     expect(immediately).toBe(6 * ITEM);
   });
 
+  test("each row carries a switch for the iOS tap tick, and tapping it still selects and keeps keys working", async ({
+    page,
+  }) => {
+    const dialog = await openByName(page, "Pick fruit");
+    const column = dialog.getByRole("listbox", { name: "Fruit" });
+    const rows = column.getByRole("option");
+    expect(await column.locator("input[switch]").count()).toBe(await rows.count());
+    await rows.nth(2).click();
+    await expect(rows.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(column).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(rows.nth(3)).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("haptic ticks follow the rows crossed, with none for the opening placement", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { ticks: number };
+      w.ticks = 0;
+      Object.defineProperty(navigator, "vibrate", { configurable: true, value: () => ++w.ticks > 0 });
+    });
+    await page.goto("/registry");
+    const ticks = () => page.evaluate(() => (window as unknown as { ticks: number }).ticks);
+    const dialog = await openByName(page, "Pick fruit");
+    const fruit = dialog.getByRole("listbox", { name: "Fruit" });
+    expect(await top(fruit)).toBe(1 * ITEM);
+    expect(await ticks()).toBe(0);
+    await fruit.focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => top(fruit), { timeout: SPRING_TIMEOUT }).toBe(6 * ITEM);
+    // One tick per scroll frame that changes row, so a slow frame can cross two rows at once.
+    expect(await ticks()).toBeGreaterThanOrEqual(1);
+    expect(await ticks()).toBeLessThanOrEqual(5);
+  });
+
+  test("without a vibration API the tick falls back quietly and the wheel still works", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    await page.addInitScript(() => {
+      const w = window as unknown as { leaked: number };
+      w.leaked = 0;
+      document.addEventListener("click", (event) => {
+        if (!event.isTrusted) w.leaked++;
+      });
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "vibrate", { configurable: true, value: undefined });
+    });
+    await page.goto("/registry");
+    const dialog = await openByName(page, "Pick fruit");
+    const fruit = dialog.getByRole("listbox", { name: "Fruit" });
+    await fruit.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => top(fruit), { timeout: SPRING_TIMEOUT }).toBe(2 * ITEM);
+    expect(await page.locator("head > label").count()).toBe(0);
+    expect(await page.evaluate(() => (window as unknown as { leaked: number }).leaked)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
   test("date wheels follow the locale order and clamp the day to the month", async ({ page }) => {
     const dialog = await openByName(page, /Jan 31, 2024/);
     const names = await dialog.getByRole("listbox").evaluateAll((els) =>

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 import { Sheet } from "../../../packages/scrollsheet/src/index";
 import type { DetentSpec, SheetActions } from "../../../packages/scrollsheet/src/index";
@@ -1394,6 +1395,55 @@ export function ActionsRefSheet() {
             Active detent: <code>{String(active)}</code>
           </Sheet.Description>
         </div>
+      </Sheet.Content>
+    </Sheet.Root>
+  );
+}
+
+/** A popup portaled out of the panel, the way Radix Select or Popover content is. */
+export function PortaledChildSheet({ modal }: { modal: boolean }) {
+  const name = modal ? "Portaled child" : "Portaled child non-modal";
+  const [layer, setLayer] = React.useState<HTMLElement | null>(null);
+  const [where, setWhere] = React.useState<"body" | "layer" | null>(null);
+  const [picked, setPicked] = React.useState("none");
+  const popup = (
+    <div
+      data-testid="popup"
+      // pointerEvents: a non-modal host passes clicks through to the page.
+      style={{
+        position: "fixed",
+        top: 8,
+        left: 8,
+        zIndex: 9999,
+        background: "#fff",
+        padding: 12,
+        pointerEvents: "auto",
+      }}
+    >
+      <button type="button" onClick={() => setPicked(where!)}>
+        Pick
+      </button>
+    </div>
+  );
+  return (
+    <Sheet.Root modal={modal} detents={[0.5]}>
+      <Sheet.Trigger className="btn">{name}</Sheet.Trigger>
+      <Sheet.Content
+        className="sheet"
+        aria-label={name}
+        ref={(el) => setLayer(el?.closest<HTMLElement>(".scrollsheet-dialog") ?? null)}
+      >
+        <div className="sheet-inner">
+          <button type="button" data-scrollsheet-no-drag onClick={() => setWhere("body")}>
+            Body popup
+          </button>
+          <button type="button" data-scrollsheet-no-drag onClick={() => setWhere("layer")}>
+            Layer popup
+          </button>
+          <output data-testid="picked">{picked}</output>
+        </div>
+        {where === "body" && createPortal(popup, document.body)}
+        {where === "layer" && layer && createPortal(popup, layer)}
       </Sheet.Content>
     </Sheet.Root>
   );

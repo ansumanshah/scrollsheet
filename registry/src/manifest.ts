@@ -53,4 +53,12 @@ export const sourceItems: RegistrySourceItem[] = [
     dependencies: ["scrollsheet"],
     files: [{ src: "action-sheet.tsx", target: "components/ui/action-sheet.tsx" }],
   },
+  {
+    name: "lightbox",
+    title: "Lightbox",
+    description:
+      "A full-bleed photo viewer: scroll-snap paging, pinch, double-tap and wheel zoom with native pan, pull down to dismiss, and a View Transitions morph from the thumbnail. Ships Lightbox and a one-tag LightboxGrid.",
+    dependencies: ["scrollsheet"],
+    files: [{ src: "lightbox.tsx", target: "components/ui/lightbox.tsx" }],
+  },
 ];

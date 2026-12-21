@@ -30,6 +30,8 @@ yourself), `scrollsheet/auto` (same exports, stylesheets embedded, injected on f
 - [API reference](https://scrollsheet.dev/docs/reference/api/): Props, component parts, and styling hooks.
 - [Migrate from vaul](https://scrollsheet.dev/docs/migrating/from-vaul/): Start with `npx scrollsheet-codemod vaul src --dry-run`, then review the import changes and behavior differences.
 - [How to build a photo lightbox](https://scrollsheet.dev/docs/presentation/lightbox/): Live recipe composing `Sheet` with scroll-snap paging, zoom, and a photo morph.
+- [Lightbox component](https://scrollsheet.dev/docs/components/lightbox/): The photo viewer as one installable file, `bunx shadcn@latest add https://scrollsheet.dev/r/lightbox.json`.
+- [Popups in a sheet](https://scrollsheet.dev/docs/advanced/popups-in-a-sheet/): Portal a select, popover, or tooltip into the sheet host so it is not covered by the top layer.
 - [Browser support](https://scrollsheet.dev/docs/browser-support/): Native dialog, gesture, and animation fallbacks.
 - [Compare](https://scrollsheet.dev/compare/): Trade-offs against vaul, Base UI, react-modal-sheet, and Radix Dialog.
 

@@ -86,12 +86,16 @@ export function useContentMorph({
     const hold = () => {
       const held = animRef.current;
       const end = (event: Event) => {
+        // A move with no button down means the release was never delivered.
+        // Mouse only: a touch has no hover moves, and a second pointer's say nothing.
+        const move = event.type === "pointermove" && (event as PointerEvent);
+        if (move && (move.pointerType !== "mouse" || move.buttons)) return;
         endHold?.();
         // A committed drag owns snap and the outcome.
         if (track.closest("[data-scrollsheet-dragging]")) return;
         const geometry = geometryFor(ctxRef.current.side);
         const target = resolveSpec(ctxRef.current.activeDetent);
-        if (event.type === "pointerup" && target && animRef.current === held) {
+        if (event.type !== "pointercancel" && target && animRef.current === held) {
           tween(mapScroll(target.height, maxDetentRef.current, geometry.sign), geometry.axis);
         } else {
           track.style.scrollSnapType = "";
@@ -101,7 +105,9 @@ export function useContentMorph({
         endHold = undefined;
         removeEventListener("pointerup", end, true);
         removeEventListener("pointercancel", end, true);
+        removeEventListener("pointermove", end, true);
       };
+      addEventListener("pointermove", end, true);
       addEventListener("pointerup", end, true);
       addEventListener("pointercancel", end, true);
     };
@@ -119,12 +125,24 @@ export function useContentMorph({
         }
         const geometry = geometryFor(ctxRef.current.side);
         const before = maxDetentRef.current;
+        const dragging = track.closest("[data-scrollsheet-dragging]");
+        const raw = track[geometry.scrollProp];
         // false: defer the snap-stop DOM rebuild to syncSnapStops() below,
         // once the new scroll position has actually landed — see that
         // function's doc comment for why rebuilding it inline here (measure's
         // default) can misfire settle() into dismissing the sheet.
         measure(false);
-        if (maxDetentRef.current === before) {
+        // A committed drag holds snap off and lands the sheet itself: a tween
+        // here would fight the pointer and turn snap back on under it.
+        if (maxDetentRef.current === before || dragging) {
+          // Sides that scroll from the far end keep the same px revealed.
+          if (dragging) {
+            jumpScroll(
+              track,
+              geometry.axis,
+              mapScroll(mapScroll(raw, before, geometry.sign), maxDetentRef.current, geometry.sign),
+            );
+          }
           // Safe against a mid-transit tween only because the tween below
           // always suspends snap for its whole duration — a non-suspended
           // tween path would let this rebuild re-snap mid-mutation.

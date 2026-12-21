@@ -26,6 +26,7 @@ bun run build            # required before unit tests: use-client.test.ts reads 
 bun test tests/unit
 bun run test:e2e:fast    # chromium-mobile only
 bun run test:e2e --workers=3 # full browser, visual, and performance matrix
+bun run check:api        # public API against the committed snapshot; needs a build
 bun run size             # brotli budgets per entry; fails if size docs are stale
 bun scripts/sync-sizes.ts  # rewrite size numbers in README/llms.txt/docs after a size change
 bun run verify           # the whole local gate
@@ -51,5 +52,14 @@ In a cloud container, Playwright's Chromium is at `/opt/pw-browsers`; do not run
 ## Releases
 
 Version lives in `packages/scrollsheet/package.json`. Each release gets a dated
-`CHANGELOG.md` entry (`## X.Y.Z - YYYY-MM-DD`, one bold lead sentence per bullet). Tagging and
-`npm publish` are done by the maintainer; never publish or tag without explicit approval.
+`CHANGELOG.md` entry (`## X.Y.Z - YYYY-MM-DD`, one bold lead sentence per bullet). Tagging is
+done by the maintainer; never publish or tag without explicit approval.
+
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, which checks the tag against the
+package version, `main`, and the changelog, then publishes through npm trusted publishing with
+provenance and creates the GitHub release. Running that workflow by hand is a rehearsal that
+never publishes. The trusted publisher on npmjs.com names `release.yml`, so do not rename it.
+
+`bun run check:api` compares the built declarations to `packages/scrollsheet/api.snapshot.txt`.
+A removed or narrowed line is a breaking change. After an intended change run
+`bun run check:api --update` and note it in the changelog.

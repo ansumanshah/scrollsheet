@@ -26,6 +26,31 @@ function fold(text: string) {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 }
 
+/**
+ * One short tick. Android vibrates. iOS has no vibration API: toggling a
+ * switch checkbox plays the system tick on iOS 17.4 to 26.4. Later versions
+ * ignore a scripted toggle and tick only for a finger on a real switch, which
+ * is what each row carries for taps.
+ */
+function tick() {
+  if (typeof navigator.vibrate === "function") {
+    navigator.vibrate(8)
+    return
+  }
+  if (!navigator.maxTouchPoints) return
+  const label = document.createElement("label")
+  const input = document.createElement("input")
+  input.type = "checkbox"
+  input.setAttribute("switch", "")
+  label.style.display = "none"
+  label.append(input)
+  document.head.append(label)
+  // The synthetic click must not reach the page's own click handlers.
+  label.addEventListener("click", (event) => event.stopPropagation())
+  label.click()
+  label.remove()
+}
+
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
@@ -35,6 +60,7 @@ interface PickerColumnProps {
   options: readonly PickerOption[]
   value: string | undefined
   onValueChange: (value: string) => void
+  haptics: boolean
 }
 
 /**
@@ -42,13 +68,14 @@ interface PickerColumnProps {
  * browser owns the touch physics. This component only reads where the track
  * settles and moves it for keys, taps, and external value changes.
  */
-function PickerColumn({ label, options, value, onValueChange }: PickerColumnProps) {
+function PickerColumn({ label, options, value, onValueChange, haptics }: PickerColumnProps) {
   const uid = React.useId()
   const trackRef = React.useRef<HTMLDivElement>(null)
   const animation = React.useRef<ScrollAnimation | null>(null)
   const settleTimer = React.useRef(0)
   const typeahead = React.useRef({ buffer: "", timer: 0 })
   const mounted = React.useRef(false)
+  const ticked = React.useRef(-1)
 
   const selectedIndex = Math.max(
     0,
@@ -97,6 +124,8 @@ function PickerColumn({ label, options, value, onValueChange }: PickerColumnProp
       if (indexAt(el) !== selectedIndex || el.scrollTop % ITEM_HEIGHT !== 0) {
         scrollToIndex(selectedIndex, mounted.current)
       }
+      // The first placement is not a row change the user made.
+      if (!mounted.current) ticked.current = selectedIndex
       mounted.current = true
     }
     if (el.clientHeight > 0) {
@@ -124,7 +153,10 @@ function PickerColumn({ label, options, value, onValueChange }: PickerColumnProp
       commit(indexAt(el))
     }
     const onScroll = () => {
-      setCentered(indexAt(el))
+      const index = indexAt(el)
+      setCentered(index)
+      if (haptics && mounted.current && index !== ticked.current) tick()
+      ticked.current = index
       if (!Reflect.has(window, "onscrollend")) {
         window.clearTimeout(settleTimer.current)
         settleTimer.current = window.setTimeout(settle, 120)
@@ -137,7 +169,7 @@ function PickerColumn({ label, options, value, onValueChange }: PickerColumnProp
       el.removeEventListener("scroll", onScroll)
       el.removeEventListener("scrollend", settle)
     }
-  }, [indexAt, commit])
+  }, [indexAt, commit, haptics])
 
   React.useEffect(
     () => () => {
@@ -228,8 +260,13 @@ function PickerColumn({ label, options, value, onValueChange }: PickerColumnProp
             aria-selected={index === selectedIndex}
             data-slot="picker-wheel-item"
             data-centered={index === centered ? "" : undefined}
-            onClick={() => choose(index)}
+            onClick={() => {
+              choose(index)
+              // The switch under the finger took focus from the listbox.
+              trackRef.current?.focus({ preventScroll: true })
+            }}
             style={{
+              position: "relative",
               height: ITEM_HEIGHT,
               scrollSnapAlign: "center",
               display: "flex",
@@ -242,6 +279,25 @@ function PickerColumn({ label, options, value, onValueChange }: PickerColumnProp
             className="text-lg tabular-nums transition-opacity motion-reduce:transition-none"
           >
             {option.label}
+            {haptics && (
+              // iOS plays its tick for a tap that lands on a switch, the one
+              // haptic a page can still ask for on current iPhones.
+              <input
+                type="checkbox"
+                {...{ switch: "" }}
+                aria-hidden
+                tabIndex={-1}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  margin: 0,
+                  opacity: 0,
+                  cursor: "pointer",
+                }}
+              />
+            )}
           </div>
         )
       })}
@@ -253,11 +309,13 @@ interface PickerWheelProps {
   columns: readonly PickerColumnSpec[]
   value: readonly string[]
   onValueChange: (value: string[]) => void
+  /** A tick as each row passes the band, where the device can play one. @default true */
+  haptics?: boolean
   className?: string
 }
 
 /** Side-by-side wheels with a shared selection band. */
-function PickerWheel({ columns, value, onValueChange, className }: PickerWheelProps) {
+function PickerWheel({ columns, value, onValueChange, haptics = true, className }: PickerWheelProps) {
   return (
     <div
       role="group"
@@ -283,6 +341,7 @@ function PickerWheel({ columns, value, onValueChange, className }: PickerWheelPr
           label={column.label}
           options={column.options}
           value={value[index]}
+          haptics={haptics}
           onValueChange={(next) => {
             const copy = [...value]
             copy[index] = next
@@ -305,6 +364,8 @@ interface PickerSheetProps {
   normalize?: (draft: string[]) => string[]
   /** Rendered through Sheet.Trigger asChild. */
   trigger: React.ReactElement
+  /** A tick as each row passes the band, where the device can play one. @default true */
+  haptics?: boolean
   doneLabel?: string
   cancelLabel?: string
 }
@@ -317,6 +378,7 @@ function PickerSheet({
   onValueChange,
   normalize,
   trigger,
+  haptics,
   doneLabel = "Done",
   cancelLabel = "Cancel",
 }: PickerSheetProps) {
@@ -330,6 +392,7 @@ function PickerSheet({
           columns={columns}
           initial={value}
           normalize={normalize}
+          haptics={haptics}
           doneLabel={doneLabel}
           cancelLabel={cancelLabel}
           onCancel={() => setOpen(false)}
@@ -348,6 +411,7 @@ interface PickerPanelProps {
   columns: PickerSheetProps["columns"]
   initial: readonly string[]
   normalize: PickerSheetProps["normalize"]
+  haptics: PickerSheetProps["haptics"]
   doneLabel: string
   cancelLabel: string
   onCancel: () => void
@@ -359,6 +423,7 @@ function PickerPanel({
   columns,
   initial,
   normalize,
+  haptics,
   doneLabel,
   cancelLabel,
   onCancel,
@@ -384,6 +449,7 @@ function PickerPanel({
       <PickerWheel
         columns={resolved}
         value={draft}
+        haptics={haptics}
         onValueChange={(next) => setDraft(normalize ? normalize(next) : next)}
         className="px-4 pb-6"
       />
