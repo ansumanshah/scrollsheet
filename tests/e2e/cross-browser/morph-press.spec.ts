@@ -199,6 +199,28 @@ test("content growing during a mouse drag keeps the sheet under the pointer", as
   await expectLanded(page, overlay, await maxDetent(overlay));
 });
 
+for (const [name, selector, pull] of [
+  ["a still press on the handle", "[data-scrollsheet-handle]", 0],
+  ["a small slow drag", '[data-testid="morph-spot"]', 10],
+] as const) {
+  test(`content that more than doubles during ${name} lands on the new height`, async ({ page }) => {
+    const overlay = await openAndWatch(page);
+    const { x, y } = await centerOf(overlay.locator(selector));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    if (pull) await page.mouse.move(x, y + pull, { steps: 5 });
+    const before = await maxDetent(overlay);
+    await overlay.getByRole("button", { name: "Grow" }).evaluate((el: HTMLElement) => el.click());
+    await expect
+      .poll(() => maxDetent(overlay), { timeout: SPRING_TIMEOUT })
+      .toBeGreaterThan(before * 2);
+    // Still: the release carries no velocity to project past the threshold.
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await expectLanded(page, overlay, await maxDetent(overlay));
+  });
+}
+
 /** Synthetic mouse input on the frame the morph first moves. */
 function pressOnFirstFrame(overlay: Locator, from: number, after: "lost-release" | "tiny-flick") {
   return overlay.evaluate(

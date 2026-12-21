@@ -100,6 +100,9 @@ export function useDragEngine({
     let pending: { id: number; x: number; y: number; t: number } | null = null;
     let startPos = 0;
     let startRevealed = 0;
+    // The max detent when this session began: content that resizes under a
+    // drag leaves the sheet short of a detent it never travelled to.
+    let startMax = 0;
     // sequentialDetents: the detent nearest to where this drag session
     // began, so resolveDrag can clamp a fling to its immediate neighbor
     // (-1 = no resolved detent to clamp against — the clamp is a no-op).
@@ -168,7 +171,8 @@ export function useDragEngine({
      * clamp — there is deliberately no rubber-band give.
      */
     const resolveDrag = (event: PointerEvent) => {
-      const wasEnterGrab = enterGrab;
+      // Caught short of its detent, by a grab mid-flight or a resize mid-drag.
+      const held = enterGrab || maxDetentRef.current !== startMax;
       enterGrab = false;
       dragging = false;
       pointerId = null;
@@ -227,7 +231,7 @@ export function useDragEngine({
       // let go) resumes toward the detent it was opening to — the frozen
       // partial position is where the *animation* was, not where the user
       // dragged to, so the dismiss projection below must not judge it.
-      if (wasEnterGrab && !moved) {
+      if (held && !moved) {
         const target = resolveSpec(current.activeDetent);
         if (target) {
           animRef.current?.cancel();
@@ -243,10 +247,10 @@ export function useDragEngine({
       }
 
       const step = current.flick === "step" && Math.abs(revealedVelocity) > 0.3;
-      // A grab mid-entrance or mid-morph froze the sheet short of its detent,
-      // so only a deliberate pull toward closed may dismiss from there.
+      // Only a deliberate pull toward closed may dismiss from there. A grab
+      // with less than that showing dismisses once it is pulled fully shut.
       const frozenShort =
-        wasEnterGrab && startRevealed - revealed < MIN_DISPLACEMENT_FOR_VELOCITY_PX;
+        held && startRevealed - revealed < Math.min(MIN_DISPLACEMENT_FOR_VELOCITY_PX, startRevealed);
       if (
         current.dismissible &&
         !frozenShort &&
@@ -645,13 +649,14 @@ export function useDragEngine({
       dragging = true;
       pointerId = event.pointerId;
       startPos = origin?.pos ?? posOf(event, geometry.axis);
-      startRevealed = readRevealed(track, geometry, maxDetentRef.current);
+      startMax = maxDetentRef.current;
+      startRevealed = readRevealed(track, geometry, startMax);
       startDetentIndex = nearestDetent(startRevealed, resolvedRef.current)?.index ?? -1;
       samples = [{ t: origin?.t ?? performance.now(), pos: startPos }];
       maxMove = 0;
       animRef.current?.cancel();
-      // Still suspended here: a press just froze a morph.
-      if (track.style.scrollSnapType) enterGrab = true;
+      // Still suspended here, and not by a wheel session: a press just froze a morph.
+      if (track.style.scrollSnapType && !snapSuspended) enterGrab = true;
       track.style.scrollSnapType = "none";
       snapSuspended = true;
       // Capture on the actual pointerdown target, not unconditionally on
