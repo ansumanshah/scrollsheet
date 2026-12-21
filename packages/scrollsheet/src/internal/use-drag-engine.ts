@@ -243,8 +243,13 @@ export function useDragEngine({
       }
 
       const step = current.flick === "step" && Math.abs(revealedVelocity) > 0.3;
+      // A grab mid-entrance or mid-morph froze the sheet short of its detent,
+      // so only a deliberate pull toward closed may dismiss from there.
+      const frozenShort =
+        wasEnterGrab && startRevealed - revealed < MIN_DISPLACEMENT_FOR_VELOCITY_PX;
       if (
         current.dismissible &&
+        !frozenShort &&
         isBelowCloseThreshold(
           // Only the first detent has nothing below it to step to.
           step && startDetentIndex > 0 ? revealed : projected,

@@ -177,6 +177,83 @@ test("a real drag during a morph that doesn't dismiss lands on the rebuilt stop"
   await expectLanded(page, overlay, to);
 });
 
+test("content growing during a mouse drag keeps the sheet under the pointer", async ({ page }) => {
+  const overlay = await openAndWatch(page);
+  const track = overlay.locator(TRACK);
+  const { x, y } = await centerOf(overlay.getByTestId("morph-spot"));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 10, { steps: 4 });
+  await expect(page.locator(".scrollsheet-dialog")).toHaveAttribute("data-scrollsheet-dragging", "");
+  const before = await maxDetent(overlay);
+  await overlay.getByRole("button", { name: "Grow" }).evaluate((el: HTMLElement) => el.click());
+  await expect.poll(() => maxDetent(overlay), { timeout: SPRING_TIMEOUT }).toBeGreaterThan(before + 200);
+  // Past the tween a morph would have run.
+  await page.waitForTimeout(700);
+  expect(await track.evaluate((el) => el.style.scrollSnapType)).toBe("none");
+  const held = await track.evaluate((el) => el.scrollTop);
+  await page.mouse.move(x, y - 50, { steps: 6 });
+  const followed = await track.evaluate((el) => el.scrollTop);
+  expect(Math.abs(followed - (held + 60))).toBeLessThanOrEqual(2);
+  await page.mouse.up();
+  await expectLanded(page, overlay, await maxDetent(overlay));
+});
+
+/** Synthetic mouse input on the frame the morph first moves. */
+function pressOnFirstFrame(overlay: Locator, from: number, after: "lost-release" | "tiny-flick") {
+  return overlay.evaluate(
+    (dialog, { from, after }) =>
+      new Promise<void>((resolve) => {
+        const track = dialog.querySelector<HTMLElement>(".scrollsheet-track")!;
+        const target = dialog.querySelector<HTMLElement>('[data-testid="morph-spot"]')!;
+        const box = target.getBoundingClientRect();
+        const fire = (type: string, buttons: number, dy = 0) =>
+          target.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              button: 0,
+              buttons,
+              clientX: box.x + 10,
+              clientY: box.y + 10 + dy,
+              pointerId: 1,
+              pointerType: "mouse",
+            }),
+          );
+        const check = () => {
+          if (track.scrollTop <= from) return requestAnimationFrame(check);
+          fire("pointerdown", 1);
+          setTimeout(() => {
+            if (after === "lost-release") fire("pointermove", 0);
+            else {
+              fire("pointermove", 1, 10);
+              fire("pointerup", 0, 10);
+            }
+            resolve();
+          }, 8);
+        };
+        requestAnimationFrame(check);
+      }),
+    { from, after },
+  );
+}
+
+for (const [name, after] of [
+  ["a release the browser never delivered resumes the morph on the next move", "lost-release"],
+  ["a quick small flick as a morph starts keeps the sheet open", "tiny-flick"],
+] as const) {
+  test(name, async ({ page }) => {
+    const overlay = await openAndWatch(page);
+    const from = await overlay.locator(TRACK).evaluate((el) => el.scrollTop);
+    const press = pressOnFirstFrame(overlay, from, after);
+    await overlay.getByRole("button", { name: "Grow" }).click();
+    await press;
+    await expectLanded(page, overlay, await maxDetent(overlay));
+    await expect
+      .poll(() => overlay.locator(TRACK).evaluate((el) => el.style.scrollSnapType))
+      .toBe("");
+  });
+}
+
 test("touch: a tap during a morph keeps the sheet open, a pan can still dismiss", async ({
   page,
   browserName,
