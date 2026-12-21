@@ -208,11 +208,6 @@
   pointer-events: auto;
   touch-action: none;
 }
-/* A popup the app portals into the host (select, popover, tooltip content)
-   so it shares the sheet's top layer. */
-.scrollsheet-dialog[data-scrollsheet-modal="false"] > :not([class*="scrollsheet-"]) {
-  pointer-events: auto;
-}
 
 .scrollsheet-canvas {
   position: relative;

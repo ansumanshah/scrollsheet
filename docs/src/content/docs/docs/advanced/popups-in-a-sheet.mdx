@@ -52,8 +52,9 @@ some other element, add `data-scrollsheet-no-drag` to it.
 ## What to expect
 
 - A press on the popup does not drag or dismiss the sheet. The popup is outside the panel.
-- The same recipe works for `modal={false}` sheets. A popup left on the body works there too,
-  because the page is not inert, but it paints under the sheet where the two overlap.
+- In a `modal={false}` sheet the page is not inert, so a popup left on the body works. It
+  paints under the sheet where the two overlap. If you portal it into the host there, give the
+  popup `pointer-events: auto`, because a non-modal host passes clicks through to the page.
 - Without native `<dialog>` support the sheet has no top layer and no `.scrollsheet-dialog`
   host. The ref resolves to `null`, and the library falls back to its own body portal, which is
   correct there.

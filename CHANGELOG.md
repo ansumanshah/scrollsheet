@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## 1.4.0 - 2026-12-21
+
+- **Content that grows during a mouse drag no longer takes the sheet away from the pointer.** The height change used to start its own animation and turn scroll snapping back on mid-drag. The drag now keeps the sheet and lands it on the new height at release.
+- **A press whose release never arrives no longer leaves the sheet at a partial height.** If the browser drops the pointer release during a content height change, the next mouse move finishes the change.
+- **A quick small mouse flick as the sheet is opening or changing height no longer dismisses it.** A grab that catches the sheet short of its detent now needs a pull of at least 24px toward closed before it can dismiss.
+- **Selects, popovers, and tooltips can be used inside a sheet.** A popup portaled to `<body>` is covered by a modal sheet. The new [popups in a sheet](https://scrollsheet.dev/docs/advanced/popups-in-a-sheet/) guide shows how to portal it into the sheet host, with specs covering modal and `modal={false}` sheets.
+- **The lightbox is an installable component.** `bunx shadcn@latest add https://scrollsheet.dev/r/lightbox.json` adds a photo viewer with swipe paging, zoom, pull to dismiss, and a thumbnail morph. It adds no bytes to the core package.
+- **The picker wheel ticks as rows pass.** Android vibrates. iOS 17.4 to 26.4 plays the system tick; newer iOS versions stay silent. Pass `haptics={false}` to turn it off.
+- **Releases are published from CI with provenance.** A version tag runs the release workflow, which publishes through npm trusted publishing, so every version from this one links to the commit that built it.
+- **The public API is checked against a snapshot.** A removed export or a changed prop type now fails CI until the snapshot is updated on purpose.
+- **CI names every test that passed only on a retry.**
+- **The Sheet import is 14.5 kB compressed, up from 14.4.** The drag fix above is the whole difference; the stylesheet is unchanged.
+
 ## 1.3.0 - 2026-11-05
 
 - **`Sheet.Footer` stays on the sheet's visible bottom edge at every detent and above the keyboard.** It absorbs the bottom safe-area inset and is also available as `Drawer.Footer`.

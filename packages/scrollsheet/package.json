@@ -1,6 +1,6 @@
 {
   "name": "scrollsheet",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "React bottom sheets, drawers, dialogs, side panels, and toasts. Native dialog and CSS scroll-snap sheets, with no runtime dependencies.",
   "license": "MIT",
   "author": "Ansuman Shah <ansumanshah@gmail.com>",

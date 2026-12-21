@@ -11,18 +11,18 @@ export interface BundleSize {
 }
 
 export const BUNDLE_SIZES: Record<"index" | "drawer" | "dialog" | "toast" | "all" | "auto", BundleSize> = {
-  index: { brotliKb: 14.44 },
+  index: { brotliKb: 14.5 },
   drawer: { brotliKb: 15.29 },
-  dialog: { brotliKb: 14.2 },
-  toast: { brotliKb: 6.01 },
-  all: { brotliKb: 20.51 },
-  auto: { brotliKb: 17.95 },
+  dialog: { brotliKb: 14.24 },
+  toast: { brotliKb: 6.03 },
+  all: { brotliKb: 20.53 },
+  auto: { brotliKb: 17.98 },
 };
 
 // The shipped stylesheets, brotli-compressed the same way. Consumers link these
 // separately from the JS, so any "JS + CSS" total in public copy should add
 // these rather than quote a hand-typed figure.
 export const STYLESHEET_SIZES: Record<"core" | "toast", BundleSize> = {
-  core: { brotliKb: 3.43 },
-  toast: { brotliKb: 1.33 },
+  core: { brotliKb: 3.48 },
+  toast: { brotliKb: 1.34 },
 };

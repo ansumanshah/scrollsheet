@@ -11,7 +11,7 @@ React bottom sheets, drawers, dialogs, side panels, and toasts.
 
 Compared with [vaul](https://scrollsheet.dev/compare/vaul), [Base UI](https://scrollsheet.dev/compare/base-ui), [react-modal-sheet](https://scrollsheet.dev/compare/react-modal-sheet) and [Radix Dialog](https://scrollsheet.dev/compare/radix-dialog), including what scrollsheet does worse.
 
-Sheets use a native `<dialog>` and CSS scroll snap, with spring motion expressed as CSS `linear()`. The `Sheet` import is <!--size:index.brotli:1-->14.4<!--/size--> kB compressed, plus a <!--size:styles.brotli:1-->3.4<!--/size--> kB stylesheet. Sizes are brotli; many libraries quote gzip, which runs larger. React 18+; no runtime dependencies.
+Sheets use a native `<dialog>` and CSS scroll snap, with spring motion expressed as CSS `linear()`. The `Sheet` import is <!--size:index.brotli:1-->14.5<!--/size--> kB compressed, plus a <!--size:styles.brotli:1-->3.5<!--/size--> kB stylesheet. Sizes are brotli; many libraries quote gzip, which runs larger. React 18+; no runtime dependencies.
 
 Coming from vaul? Its [README](https://github.com/emilkowalski/vaul#readme) says the repo is unmaintained. The `Drawer` adapter takes common vaul props, so two lines change:
 

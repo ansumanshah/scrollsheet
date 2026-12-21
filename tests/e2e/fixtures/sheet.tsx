@@ -1409,7 +1409,16 @@ export function PortaledChildSheet({ modal }: { modal: boolean }) {
   const popup = (
     <div
       data-testid="popup"
-      style={{ position: "fixed", top: 8, left: 8, zIndex: 9999, background: "#fff", padding: 12 }}
+      // pointerEvents: a non-modal host passes clicks through to the page.
+      style={{
+        position: "fixed",
+        top: 8,
+        left: 8,
+        zIndex: 9999,
+        background: "#fff",
+        padding: 12,
+        pointerEvents: "auto",
+      }}
     >
       <button type="button" onClick={() => setPicked(where!)}>
         Pick

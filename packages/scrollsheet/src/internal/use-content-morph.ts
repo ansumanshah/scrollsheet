@@ -87,8 +87,7 @@ export function useContentMorph({
       const held = animRef.current;
       const end = (event: Event) => {
         // A move with no button down means the release was never delivered.
-        const lost = event.type === "pointermove";
-        if (lost && (event as PointerEvent).buttons) return;
+        if (event.type === "pointermove" && (event as PointerEvent).buttons) return;
         endHold?.();
         // A committed drag owns snap and the outcome.
         if (track.closest("[data-scrollsheet-dragging]")) return;
