@@ -178,6 +178,7 @@ export default defineConfig({
           items: [
             { slug: "docs/advanced/shadow-dom" },
             { slug: "docs/advanced/framework-support" },
+            { slug: "docs/advanced/popups-in-a-sheet" },
           ],
         },
         {

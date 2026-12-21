@@ -79,7 +79,7 @@ Load `scrollsheet/styles.css` for the drawer. If you install the toast wrapper, 
 
 [Browse the registry](https://scrollsheet.dev/docs/getting-started/install/#shadcnui) · [Registry index](https://scrollsheet.dev/r/registry.json)
 
-Swap `drawer` for `sheet`, `dialog`, `confirm`, `share-sheet`, `sidebar`, `toast`, `mobile-select`, `command-palette`, `picker-wheel`, or `action-sheet`.
+Swap `drawer` for `sheet`, `dialog`, `confirm`, `share-sheet`, `sidebar`, `toast`, `mobile-select`, `command-palette`, `picker-wheel`, `action-sheet`, or `lightbox`.
 
 ## Browser support
 
