@@ -569,7 +569,7 @@ function Lightbox({ items, children, index: indexProp, onIndexChange, labels: la
     if (!doc.startViewTransition || !thumb) {
       const options = { duration: FADE_DURATION_MS, easing: "ease-out", fill: "forwards" } as const
       const fade = panel?.animate({ opacity: [1, 0] }, options)
-      backdrop?.animate({ opacity: [getComputedStyle(backdrop).opacity, 0] }, options)
+      backdrop?.animate({ opacity: [getComputedStyle(backdrop).opacity, "0"] }, options)
       if (fade) void fade.finished.then(closeWithoutMorph, closeWithoutMorph)
       else closeWithoutMorph()
       return
