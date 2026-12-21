@@ -115,6 +115,20 @@ test.describe("picker-wheel", () => {
     expect(immediately).toBe(6 * ITEM);
   });
 
+  test("each row carries a switch for the iOS tap tick, and tapping it still selects and keeps keys working", async ({
+    page,
+  }) => {
+    const dialog = await openByName(page, "Pick fruit");
+    const column = dialog.getByRole("listbox", { name: "Fruit" });
+    const rows = column.getByRole("option");
+    expect(await column.locator("input[switch]").count()).toBe(await rows.count());
+    await rows.nth(2).click();
+    await expect(rows.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(column).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(rows.nth(3)).toHaveAttribute("aria-selected", "true");
+  });
+
   test("haptic ticks follow the rows crossed, with none for the opening placement", async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { ticks: number };

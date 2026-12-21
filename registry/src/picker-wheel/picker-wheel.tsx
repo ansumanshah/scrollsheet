@@ -28,8 +28,9 @@ function fold(text: string) {
 
 /**
  * One short tick. Android vibrates. iOS has no vibration API: toggling a
- * switch checkbox plays the system tick on iOS 17.4 to 26.4, and later
- * versions ignore a scripted toggle, so newer iPhones stay silent.
+ * switch checkbox plays the system tick on iOS 17.4 to 26.4. Later versions
+ * ignore a scripted toggle and tick only for a finger on a real switch, which
+ * is what each row carries for taps.
  */
 function tick() {
   if (typeof navigator.vibrate === "function") {
@@ -259,8 +260,13 @@ function PickerColumn({ label, options, value, onValueChange, haptics }: PickerC
             aria-selected={index === selectedIndex}
             data-slot="picker-wheel-item"
             data-centered={index === centered ? "" : undefined}
-            onClick={() => choose(index)}
+            onClick={() => {
+              choose(index)
+              // The switch under the finger took focus from the listbox.
+              trackRef.current?.focus({ preventScroll: true })
+            }}
             style={{
+              position: "relative",
               height: ITEM_HEIGHT,
               scrollSnapAlign: "center",
               display: "flex",
@@ -273,6 +279,25 @@ function PickerColumn({ label, options, value, onValueChange, haptics }: PickerC
             className="text-lg tabular-nums transition-opacity motion-reduce:transition-none"
           >
             {option.label}
+            {haptics && (
+              // iOS plays its tick for a tap that lands on a switch, the one
+              // haptic a page can still ask for on current iPhones.
+              <input
+                type="checkbox"
+                {...{ switch: "" }}
+                aria-hidden
+                tabIndex={-1}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  margin: 0,
+                  opacity: 0,
+                  cursor: "pointer",
+                }}
+              />
+            )}
           </div>
         )
       })}

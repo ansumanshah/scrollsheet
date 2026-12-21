@@ -9,7 +9,7 @@ All notable changes to this project are documented here.
 - **A quick small mouse flick as the sheet is opening or changing height no longer dismisses it.** A grab that catches the sheet short of its detent now needs a pull of at least 24px toward closed before it can dismiss.
 - **Selects, popovers, and tooltips can be used inside a sheet.** A popup portaled to `<body>` is covered by a modal sheet. The new [popups in a sheet](https://scrollsheet.dev/docs/advanced/popups-in-a-sheet/) guide shows how to portal it into the sheet host, with specs covering modal and `modal={false}` sheets.
 - **The lightbox is an installable component.** `bunx shadcn@latest add https://scrollsheet.dev/r/lightbox.json` adds a photo viewer with swipe paging, zoom, pull to dismiss, and a thumbnail morph. It adds no bytes to the core package.
-- **The picker wheel ticks as rows pass.** Android vibrates. iOS 17.4 to 26.4 plays the system tick; newer iOS versions stay silent. Pass `haptics={false}` to turn it off.
+- **The picker wheel ticks as rows pass.** Android vibrates. On iOS, tapping a row plays the system tick from 17.4 on; scrolling ticks on 17.4 to 26.4, since newer versions only tick for a finger on a real switch. Pass `haptics={false}` to turn it off.
 - **Releases are published from CI with provenance.** A version tag runs the release workflow, which publishes through npm trusted publishing, so every version from this one links to the commit that built it.
 - **The public API is checked against a snapshot.** A removed export or a changed prop type now fails CI until the snapshot is updated on purpose.
 - **CI names every test that passed only on a retry.**
