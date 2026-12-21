@@ -54,7 +54,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
 
 <SeoPage
   title="A bottom sheet with no drag code"
-  description="How scrollsheet builds a bottom sheet from a native dialog, CSS scroll-snap and a spring compiled to linear(), and an honest list of where that design breaks."
+  description="How scrollsheet builds a bottom sheet from a native dialog, CSS scroll-snap and a spring compiled to linear(), and where that design breaks."
   h1="A bottom sheet with no drag code"
   lede={`Most sheet libraries ship a gesture engine. scrollsheet lets the browser's scroller do the dragging, and the whole thing costs ${sheetKb} kB brotli. That choice has a price, and most of this post is the bill.`}
   crumbs={[{ name: "A bottom sheet with no drag code", path: "/blog/no-drag-code" }]}
@@ -112,7 +112,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
   </p>
   <Code code={springUse} lang="ts" theme="vitesse-dark" />
   <p>
-    Interruption is where this earns its keep. Tap close mid-open and the new leg is seeded with the
+    Tap close mid-open and the new leg is seeded with the
     current position and velocity, so the sheet reverses instead of jumping to a start point
     (<code>internal/use-enter-exit-leg.ts</code>, <code>motion/spring-leg.ts</code>). The same{" "}
     <code>spring()</code> is exported from <code>scrollsheet/motion</code>, which the library marks
@@ -121,15 +121,15 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
 
   <h2>Where this breaks</h2>
   <p>
-    A design that leans on the platform inherits the platform's gaps. These are the five that cost
-    the most, in roughly the order a user would hit them.
+    A design that leans on the platform inherits the platform's gaps. Here are the five that cost
+    the most, in roughly the order a user hits them.
   </p>
 
   <h3>A mouse does not scroll</h3>
   <p>
     Touch drags a scroller. A mouse does not: press and move on a scroll container selects text, and
     only the wheel moves it. A scroll-snap sheet is dead to a desktop pointer unless you add the
-    thing the design set out to avoid. So we added a pointer engine anyway.{" "}
+    thing the design set out to avoid. So I added a pointer engine anyway.{" "}
     <code>internal/use-drag-engine.ts</code> handles mouse input on every side, modal or not. Touch
     and pen use it only when the track cannot take native scroll, which is the non-modal case, where
     the track is <code>pointer-events: none</code>.
@@ -150,14 +150,16 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
     the session. Without it the sheet follows a cursor that has no button down.
   </p>
   <p>
-    The pointer path also has to share the track with everything else that moves it. When content
-    changes height, the sheet tweens to the new height by scrolling the same track. Until 1.4.0 that
-    tween ran under a held mouse and fought it. Now a committed drag wins: the tween is skipped, the
-    sheet stays under the pointer, and the release lands on the new height. The awkward case was a
-    press that never moves while the content more than doubles. The sheet is then sitting below half
-    of its new height, which is the dismiss threshold, so a still release closed it. The engine now
-    records the height the drag started with and treats a resize as "caught short of its detent",
-    where only a pull of 24 px toward closed can dismiss.
+    The pointer path shares the track with everything else that scrolls it. When content changes
+    height, the sheet tweens to the new height on that same track. Until 1.4.0 the tween ran under
+    a held mouse and fought it. Now the drag wins: the tween is skipped, the sheet stays under the
+    pointer, and the release lands on the new height.
+  </p>
+  <p>
+    One case got past me. Hold the mouse still while the content more than doubles. The sheet now
+    sits below half of its new height, half is the dismiss threshold, and letting go closed it. A
+    reviewer found that after I had written the fix. The engine now remembers the height a drag
+    started at, and if it changed, only a 24 px pull toward closed dismisses.
   </p>
 
   <h3>Scrollers inside scrollers</h3>
@@ -201,7 +203,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
     workaround, not a fix. The scroll offset is restored when the last sheet closes.
   </p>
   <p>
-    We do not call this finished. The tests probe <code>visualViewport</code> in Playwright and run
+    This is not finished. The tests probe <code>visualViewport</code> in Playwright and run
     Safari in the simulator, and neither reproduces Safari's momentum or the real keyboard animation
     frame for frame. If your sheet has a text field, test it on a phone you can hold.
   </p>
@@ -215,7 +217,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
   <p>
     There, the sheet is not a sheet. <code>internal/fallback-sheet.tsx</code> renders a plain
     fixed-position panel with a backdrop, tap to close, Escape and focus return. No detents, no drag,
-    no animation, no focus trap. We did not polyfill the top layer, because a z-index fight against
+    no animation, no focus trap. I did not polyfill the top layer, because a z-index fight against
     arbitrary app CSS is one the library would lose, and a half-built focus trap is worse for
     screen-reader users than none. The promise is narrower: the content is reachable and a checkout
     still completes. The 3% is the estimate in the source comments, not a measurement of your
@@ -225,11 +227,11 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
   <h3>A page cannot make an iPhone tick</h3>
   <p>
     A native wheel picker ticks under your thumb. Android gives a page{" "}
-    <code>navigator.vibrate</code>. Safari has no vibration API, and the one workaround, toggling a
-    hidden switch input from script, stopped working in iOS 26.5, which plays the tick only for a
-    finger on a real switch. So the picker wheel in the registry puts an invisible switch under each
-    row. A tap ticks on every iPhone from iOS 17.4. Scrolling ticks on Android and on iOS 17.4 to
-    26.4, and stays silent on newer iPhones. Nothing a web page can do changes that today.
+    <code>navigator.vibrate</code>. Safari has no vibration API. The one workaround was to toggle a
+    hidden switch input from script, and iOS 26.5 ended it: the tick now plays only for a finger on
+    a real switch. So the picker wheel in the registry puts an invisible switch under each row. A
+    tap ticks on every iPhone from iOS 17.4. Scrolling ticks on Android and on iOS 17.4 to 26.4.
+    On a newer iPhone the wheel scrolls in silence, and a web page has no way around that.
   </p>
 
   <h2>What the trade buys</h2>
@@ -243,7 +245,6 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
   <p>
     If your users are mostly on phones with current browsers, that is a good trade. If they are
     mostly on desktops, or you cannot accept the fallback, a JavaScript gesture engine is a
-    reasonable answer and the size argument is not worth much. Bug reports from either camp are the
-    point of launching.
+    reasonable answer and the size argument is not worth much. Either way, send bug reports.
   </p>
 </SeoPage>
