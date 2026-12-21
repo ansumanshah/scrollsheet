@@ -13,7 +13,6 @@ All notable changes to this project are documented here.
 - **Releases are published from CI with provenance.** A version tag runs the release workflow, which publishes through npm trusted publishing, so every version from this one links to the commit that built it.
 - **The public API is checked against a snapshot.** A removed export or a changed prop type now fails CI until the snapshot is updated on purpose.
 - **CI names every test that passed only on a retry.**
-- **The Sheet import is 14.5 kB compressed, up from 14.4.** The drag fix above is the whole difference; the stylesheet is unchanged.
 
 ## 1.3.0 - 2026-11-05
 
