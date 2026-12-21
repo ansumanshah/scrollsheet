@@ -5,8 +5,8 @@ import { Code } from "astro:components";
 import { spring } from "scrollsheet/motion";
 import { BUNDLE_SIZES, STYLESHEET_SIZES } from "../../lib/bundle-sizes.generated";
 
-const sheetKb = BUNDLE_SIZES.index.gzipKb.toFixed(1);
-const cssKb = STYLESHEET_SIZES.core.gzipKb.toFixed(1);
+const sheetKb = BUNDLE_SIZES.index.brotliKb.toFixed(1);
+const cssKb = STYLESHEET_SIZES.core.brotliKb.toFixed(1);
 
 // Same config the library ships for open and close (motion/spring.ts, SHEET_SPRING_CONFIG).
 const curve = spring({ stiffness: 380, damping: 38, mass: 1 });
@@ -56,7 +56,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
   title="A bottom sheet with no drag code"
   description="How scrollsheet builds a bottom sheet from a native dialog, CSS scroll-snap and a spring compiled to linear(), and an honest list of where that design breaks."
   h1="A bottom sheet with no drag code"
-  lede={`Most sheet libraries ship a gesture engine. scrollsheet lets the browser's scroller do the dragging, and the whole thing costs ${sheetKb} kB gzipped. That choice has a price, and most of this post is the bill.`}
+  lede={`Most sheet libraries ship a gesture engine. scrollsheet lets the browser's scroller do the dragging, and the whole thing costs ${sheetKb} kB brotli. That choice has a price, and most of this post is the bill.`}
   crumbs={[{ name: "A bottom sheet with no drag code", path: "/blog/no-drag-code" }]}
 >
   <p>
@@ -121,7 +121,7 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
 
   <h2>Where this breaks</h2>
   <p>
-    A design that leans on the platform inherits the platform's gaps. These are the four that cost
+    A design that leans on the platform inherits the platform's gaps. These are the five that cost
     the most, in roughly the order a user would hit them.
   </p>
 
@@ -148,6 +148,16 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
     One more failure needed its own guard: a button release the browser never reports, after focus
     loss or in devtools. The engine checks <code>event.buttons === 0</code> on the next move and ends
     the session. Without it the sheet follows a cursor that has no button down.
+  </p>
+  <p>
+    The pointer path also has to share the track with everything else that moves it. When content
+    changes height, the sheet tweens to the new height by scrolling the same track. Until 1.4.0 that
+    tween ran under a held mouse and fought it. Now a committed drag wins: the tween is skipped, the
+    sheet stays under the pointer, and the release lands on the new height. The awkward case was a
+    press that never moves while the content more than doubles. The sheet is then sitting below half
+    of its new height, which is the dismiss threshold, so a still release closed it. The engine now
+    records the height the drag started with and treats a resize as "caught short of its detent",
+    where only a pull of 24 px toward closed can dismiss.
   </p>
 
   <h3>Scrollers inside scrollers</h3>
@@ -212,13 +222,23 @@ const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", 
     traffic. Check your own analytics before deciding it does not matter.
   </p>
 
+  <h3>A page cannot make an iPhone tick</h3>
+  <p>
+    A native wheel picker ticks under your thumb. Android gives a page{" "}
+    <code>navigator.vibrate</code>. Safari has no vibration API, and the one workaround, toggling a
+    hidden switch input from script, stopped working in iOS 26.5, which plays the tick only for a
+    finger on a real switch. So the picker wheel in the registry puts an invisible switch under each
+    row. A tap ticks on every iPhone from iOS 17.4. Scrolling ticks on Android and on iOS 17.4 to
+    26.4, and stays silent on newer iPhones. Nothing a web page can do changes that today.
+  </p>
+
   <h2>What the trade buys</h2>
   <p>
-    The default entry is {sheetKb} kB gzipped, plus {cssKb} kB of stylesheet, with no dependencies.
+    The default entry is {sheetKb} kB brotli, plus {cssKb} kB of stylesheet, with no dependencies.
     Touch dragging, momentum and rubber banding run in the browser's scroller, and modal behaviour
     comes from the platform. In exchange you carry a mouse path that has to out-guess text selection,
-    a marker attribute for nested lists, an iOS keyboard layer held together by measurements, and a
-    degraded mode for browsers that never got <code>&lt;dialog&gt;</code>.
+    a marker attribute for nested lists, an iOS keyboard layer held together by measurements, a wheel
+    that is quiet on new iPhones, and a degraded mode for browsers that never got <code>&lt;dialog&gt;</code>.
   </p>
   <p>
     If your users are mostly on phones with current browsers, that is a good trade. If they are
