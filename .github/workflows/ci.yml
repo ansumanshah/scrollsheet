@@ -46,6 +46,8 @@ jobs:
       # Build before test: tests/unit/use-client.test.ts guards the "use
       # client" banner by reading dist/*.mjs, which only exists post-build.
       - run: bun run build
+      # After build: it reads the emitted declarations.
+      - run: bun run check:api
       - run: bun run test
       - run: bun run size
       - run: bun run pack:check

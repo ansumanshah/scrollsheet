@@ -1,0 +1,642 @@
+# scrollsheet
+value Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+value Content: React$1.ForwardRefExoticComponent<Omit<SheetContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>
+value Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>
+type DetentSpec = number | "content" | "full" | "medium" | `${number}px`
+value Dialog: { Root: typeof Root$1; Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Portal: typeof Portal; Overlay: typeof Overlay; Content: React$1.ForwardRefExoticComponent<Omit<DialogContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>; Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>; }
+interface DialogCloseProps
+  asChild?: boolean | undefined
+interface DialogContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+  forceMount?: boolean | undefined
+  onCloseAutoFocus?: ((event: Event) => void) | undefined
+  onEscapeKeyDown?: ((event: KeyboardEvent) => void) | undefined
+  onFocusOutside?: ((event: CustomEvent) => void) | undefined
+  onInteractOutside?: ((event: CustomEvent) => void) | undefined
+  onOpenAutoFocus?: ((event: Event) => void) | undefined
+  onPointerDownOutside?: ((event: CustomEvent) => void) | undefined
+interface DialogDescriptionProps
+  asChild?: boolean | undefined
+type DialogOverlayProps = React$1.ClassAttributes<HTMLDivElement> & React$1.HTMLAttributes<HTMLDivElement>
+interface DialogPortalProps
+  children?: React$1.ReactNode
+  container?: HTMLElement | null | undefined
+interface DialogRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  animationSpeed?: number | undefined
+  backdropDismissible?: boolean | undefined
+  children?: React$1.ReactNode
+  defaultOpen?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  modal?: boolean | undefined
+  nonce?: string | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  open?: boolean | undefined
+interface DialogTitleProps
+  asChild?: boolean | undefined
+interface DialogTriggerProps
+  asChild?: boolean | undefined
+value Drawer: { Root: typeof Root$2; NestedRoot: typeof Root$2; Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Portal: typeof Portal$1; Overlay: typeof Overlay$1; Content: React$1.ForwardRefExoticComponent<Omit<DrawerContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>; Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>; Handle: React$1.ForwardRefExoticComponent<Omit<DrawerHandleProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Footer: React$1.ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; }
+interface DrawerCloseProps
+  asChild?: boolean | undefined
+interface DrawerContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+  forceMount?: boolean | undefined
+  onCloseAutoFocus?: ((event: Event) => void) | undefined
+  onEscapeKeyDown?: ((event: KeyboardEvent) => void) | undefined
+  onFocusOutside?: ((event: CustomEvent) => void) | undefined
+  onInteractOutside?: ((event: CustomEvent) => void) | undefined
+  onOpenAutoFocus?: ((event: Event) => void) | undefined
+  onPointerDownOutside?: ((event: CustomEvent) => void) | undefined
+interface DrawerDescriptionProps
+  asChild?: boolean | undefined
+interface DrawerFooterProps
+  asChild?: boolean | undefined
+interface DrawerHandleProps
+  asChild?: boolean | undefined
+  preventCycle?: boolean | undefined
+  variant?: "inside" | "floating" | "outside" | undefined
+type DrawerNestedRootProps = DrawerRootProps
+type DrawerOverlayProps = React$1.ClassAttributes<HTMLDivElement> & React$1.HTMLAttributes<HTMLDivElement>
+interface DrawerPortalProps
+  children?: React$1.ReactNode
+  container?: HTMLElement | null | undefined
+interface DrawerRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  activeSnapPoint?: VaulSnapPoint | null | undefined
+  animationSpeed?: number | undefined
+  autoFocus?: boolean | undefined
+  backdropDismissible?: boolean | undefined
+  children?: React$1.ReactNode
+  closeThreshold?: number | undefined
+  container?: HTMLElement | null | undefined
+  defaultOpen?: boolean | undefined
+  direction?: "top" | "bottom" | "left" | "right" | undefined
+  disablePreventScroll?: boolean | undefined
+  dismissible?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  fadeFromIndex?: number | undefined
+  fixed?: boolean | undefined
+  flick?: "step" | "project" | undefined
+  handleOnly?: boolean | undefined
+  keyboardExpands?: boolean | undefined
+  modal?: boolean | undefined
+  nested?: boolean | undefined
+  noBodyStyles?: boolean | undefined
+  nonce?: string | undefined
+  onAnimationEnd?: ((open: boolean) => void) | undefined
+  onClose?: (() => void) | undefined
+  onDrag?: ((event: React$1.PointerEvent, percentageDragged: number) => void) | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onRelease?: ((event: React$1.PointerEvent<HTMLDivElement>, open: boolean) => void) | undefined
+  onTravel?: ((revealedPx: number, progress: number, info: TravelInfo) => void) | undefined
+  open?: boolean | undefined
+  preventScrollRestoration?: boolean | undefined
+  repositionInputs?: boolean | undefined
+  scrollLockTimeout?: number | undefined
+  scrollbar?: "hidden" | "overlay" | "native" | undefined
+  setActiveSnapPoint?: ((snapPoint: VaulSnapPoint | null) => void) | undefined
+  setBackgroundColorOnScale?: boolean | undefined
+  shouldScaleBackground?: boolean | undefined
+  snapPoints?: ReadonlyArray<VaulSnapPoint> | undefined
+  snapToSequentialPoint?: boolean | undefined
+interface DrawerTitleProps
+  asChild?: boolean | undefined
+interface DrawerTriggerProps
+  asChild?: boolean | undefined
+value Footer: React$1.ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>
+value Handle: React$1.ForwardRefExoticComponent<Omit<SheetHandleProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+value Root: ({ children, open: openProp, defaultOpen, onOpenChange, onOpenChangeComplete, actionsRef, detents, activeDetent: activeDetentProp, onActiveDetentChange, dismissible, escapeDismissible, backdropDismissible, nonce, themeColorDimming, onTravel, side, desktopSide, desktopBreakpoint: desktopBreakpointProp, modal, backgroundEffect, backgroundRef, scrollbar, largestUndimmedDetent, handleOnly, disableDrag, sequentialDetents, flick, closeThreshold, phantomScrollGuard, keyboardExpands, animationSpeed: animationSpeedProp, onRelease, }: SheetRootProps) => React$1.JSX.Element
+value Sheet: { Root: typeof Root; Trigger: import("react").ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Content: import("react").ForwardRefExoticComponent<Omit<SheetContentProps, "ref"> & import("react").RefAttributes<HTMLDivElement>>; Handle: import("react").ForwardRefExoticComponent<Omit<SheetHandleProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Title: import("react").ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & import("react").RefAttributes<HTMLHeadingElement>>; Description: import("react").ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & import("react").RefAttributes<HTMLParagraphElement>>; Close: import("react").ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Footer: import("react").ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & import("react").RefAttributes<HTMLDivElement>>; }
+interface SheetActions
+  close: () => void
+  open: () => void
+  snapTo: (detent: DetentSpec) => void
+interface SheetCloseProps
+  asChild?: boolean | undefined
+interface SheetContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+interface SheetDescriptionProps
+  asChild?: boolean | undefined
+interface SheetFooterProps
+  asChild?: boolean | undefined
+interface SheetHandleProps
+  asChild?: boolean | undefined
+  variant?: "inside" | "floating" | "outside" | undefined
+interface SheetRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  activeDetent?: DetentSpec | undefined
+  animationSpeed?: number | undefined
+  backdropDismissible?: boolean | undefined
+  backgroundEffect?: "scale" | "parallax" | "none" | undefined
+  backgroundRef?: React$1.RefObject<HTMLElement | null> | undefined
+  children?: React$1.ReactNode
+  closeThreshold?: number | undefined
+  defaultOpen?: boolean | undefined
+  desktopBreakpoint?: number | undefined
+  desktopSide?: "center" | Side | undefined
+  detents?: ReadonlyArray<DetentSpec> | undefined
+  disableDrag?: boolean | undefined
+  dismissible?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  flick?: "step" | "project" | undefined
+  handleOnly?: boolean | undefined
+  keyboardExpands?: boolean | undefined
+  largestUndimmedDetent?: DetentSpec | undefined
+  modal?: boolean | undefined
+  nonce?: string | undefined
+  onActiveDetentChange?: ((detent: DetentSpec) => void) | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  onRelease?: ((event: PointerEvent, willRemainOpen: boolean) => void) | undefined
+  onTravel?: ((revealedPx: number, progress: number, info: TravelInfo) => void) | undefined
+  open?: boolean | undefined
+  phantomScrollGuard?: boolean | undefined
+  scrollbar?: "hidden" | "overlay" | "native" | undefined
+  sequentialDetents?: boolean | undefined
+  side?: "center" | Side | undefined
+  themeColorDimming?: boolean | undefined
+interface SheetTitleProps
+  asChild?: boolean | undefined
+interface SheetTriggerProps
+  asChild?: boolean | undefined
+type Side = "top" | "bottom" | "left" | "right"
+type SonnerPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+interface SpringConfig
+  damping?: number | undefined
+  mass?: number | undefined
+  restDelta?: number | undefined
+  stiffness?: number | undefined
+  velocity?: number | undefined
+interface SpringCurve
+  durationMs: number
+  easing: string
+value Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>
+interface ToastAction
+  label: React$1.ReactNode
+  onClick: (event: React$1.MouseEvent<HTMLButtonElement>) => void
+interface ToastClassnames
+  actionButton?: string | undefined
+  cancelButton?: string | undefined
+  closeButton?: string | undefined
+  content?: string | undefined
+  default?: string | undefined
+  description?: string | undefined
+  error?: string | undefined
+  icon?: string | undefined
+  info?: string | undefined
+  loader?: string | undefined
+  loading?: string | undefined
+  success?: string | undefined
+  title?: string | undefined
+  toast?: string | undefined
+  warning?: string | undefined
+interface ToastData
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  description?: React$1.ReactNode
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  icon?: React$1.ReactNode
+  id?: string | number | undefined
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  testId?: string | undefined
+  toasterId?: string | undefined
+interface ToastIcons
+  close?: React$1.ReactNode
+  error?: React$1.ReactNode
+  info?: React$1.ReactNode
+  loading?: React$1.ReactNode
+  success?: React$1.ReactNode
+  warning?: React$1.ReactNode
+type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+interface ToastPromiseData
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  description?: React$1.ReactNode | ((value: unknown) => React$1.ReactNode | Promise<React$1.ReactNode>)
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  error?: React$1.ReactNode | ((error: unknown) => React$1.ReactNode | ToastPromiseExtendedResult | Promise<React$1.ReactNode | ToastPromiseExtendedResult>)
+  finally?: (() => void) | undefined
+  icon?: React$1.ReactNode
+  id?: string | number | undefined
+  loading?: React$1.ReactNode
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  success?: React$1.ReactNode | ((data: T) => React$1.ReactNode | ToastPromiseExtendedResult | Promise<React$1.ReactNode | ToastPromiseExtendedResult>)
+  testId?: string | undefined
+  toasterId?: string | undefined
+interface ToastRecord
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  createdAt: number
+  description?: React$1.ReactNode
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  icon?: React$1.ReactNode
+  id: string | number
+  jsx?: React$1.ReactNode
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  testId?: string | undefined
+  title?: React$1.ReactNode
+  toasterId?: string | undefined
+  type: ToastType
+type ToastType = "default" | "success" | "error" | "warning" | "info" | "loading"
+value Toaster: ({ id, toasterId, position, theme, richColors, expand: forceExpand, visibleToasts: visibleToastsProp, closeButton, duration: durationProp, gap, offset, swipeDirections, toastOptions, icons, className, style, containerAriaLabel, hotkey, nonce, sonnerCompat, }: ToasterProps) => React$1.ReactPortal | null
+interface ToasterProps
+  className?: string | undefined
+  closeButton?: boolean | undefined
+  containerAriaLabel?: string | undefined
+  duration?: number | undefined
+  expand?: boolean | undefined
+  gap?: number | undefined
+  hotkey?: ReadonlyArray<string> | undefined
+  icons?: ToastIcons | undefined
+  id?: string | undefined
+  nonce?: string | undefined
+  offset?: string | number | undefined
+  position?: ToastPosition | undefined
+  richColors?: boolean | undefined
+  sonnerCompat?: boolean | undefined
+  style?: React$1.CSSProperties | undefined
+  swipeDirections?: ReadonlyArray<SwipeDirection> | undefined
+  theme?: "light" | "dark" | "system" | undefined
+  toastOptions?: Omit<ToastData, "id" | "toasterId"> | undefined
+  toasterId?: string | undefined
+  visibleToasts?: number | undefined
+interface TravelInfo
+  progressAtDetents: ReadonlyMap<number, number>
+  range: readonly [number, number]
+value Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+type VaulSnapPoint = string | number
+value injectStylesInto: (root: ShadowRoot, nonce?: string) => void
+value injectToastStylesInto: (root: ShadowRoot, nonce?: string) => void
+value isSupported: () => boolean
+value spring: (config?: SpringConfig) => SpringCurve
+value toast: ToastFn
+value useSonner: () => { toasts: ToastRecord[]; }
+value useToasts: () => { toasts: ToastRecord[]; }
+
+# scrollsheet/auto
+value Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+value Content: React$1.ForwardRefExoticComponent<Omit<SheetContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>
+value Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>
+type DetentSpec = number | "content" | "full" | "medium" | `${number}px`
+value Dialog: { Root: typeof Root$1; Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Portal: typeof Portal; Overlay: typeof Overlay; Content: React$1.ForwardRefExoticComponent<Omit<DialogContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>; Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>; }
+interface DialogCloseProps
+  asChild?: boolean | undefined
+interface DialogContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+  forceMount?: boolean | undefined
+  onCloseAutoFocus?: ((event: Event) => void) | undefined
+  onEscapeKeyDown?: ((event: KeyboardEvent) => void) | undefined
+  onFocusOutside?: ((event: CustomEvent) => void) | undefined
+  onInteractOutside?: ((event: CustomEvent) => void) | undefined
+  onOpenAutoFocus?: ((event: Event) => void) | undefined
+  onPointerDownOutside?: ((event: CustomEvent) => void) | undefined
+interface DialogDescriptionProps
+  asChild?: boolean | undefined
+type DialogOverlayProps = React$1.ClassAttributes<HTMLDivElement> & React$1.HTMLAttributes<HTMLDivElement>
+interface DialogPortalProps
+  children?: React$1.ReactNode
+  container?: HTMLElement | null | undefined
+interface DialogRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  animationSpeed?: number | undefined
+  backdropDismissible?: boolean | undefined
+  children?: React$1.ReactNode
+  defaultOpen?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  modal?: boolean | undefined
+  nonce?: string | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  open?: boolean | undefined
+interface DialogTitleProps
+  asChild?: boolean | undefined
+interface DialogTriggerProps
+  asChild?: boolean | undefined
+value Drawer: { Root: typeof Root$2; NestedRoot: typeof Root$2; Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Portal: typeof Portal$1; Overlay: typeof Overlay$1; Content: React$1.ForwardRefExoticComponent<Omit<DrawerContentProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; Close: React$1.ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>; Description: React$1.ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & React$1.RefAttributes<HTMLParagraphElement>>; Handle: React$1.ForwardRefExoticComponent<Omit<DrawerHandleProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>; Footer: React$1.ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>; }
+interface DrawerCloseProps
+  asChild?: boolean | undefined
+interface DrawerContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+  forceMount?: boolean | undefined
+  onCloseAutoFocus?: ((event: Event) => void) | undefined
+  onEscapeKeyDown?: ((event: KeyboardEvent) => void) | undefined
+  onFocusOutside?: ((event: CustomEvent) => void) | undefined
+  onInteractOutside?: ((event: CustomEvent) => void) | undefined
+  onOpenAutoFocus?: ((event: Event) => void) | undefined
+  onPointerDownOutside?: ((event: CustomEvent) => void) | undefined
+interface DrawerDescriptionProps
+  asChild?: boolean | undefined
+interface DrawerFooterProps
+  asChild?: boolean | undefined
+interface DrawerHandleProps
+  asChild?: boolean | undefined
+  preventCycle?: boolean | undefined
+  variant?: "inside" | "floating" | "outside" | undefined
+type DrawerNestedRootProps = DrawerRootProps
+type DrawerOverlayProps = React$1.ClassAttributes<HTMLDivElement> & React$1.HTMLAttributes<HTMLDivElement>
+interface DrawerPortalProps
+  children?: React$1.ReactNode
+  container?: HTMLElement | null | undefined
+interface DrawerRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  activeSnapPoint?: VaulSnapPoint | null | undefined
+  animationSpeed?: number | undefined
+  autoFocus?: boolean | undefined
+  backdropDismissible?: boolean | undefined
+  children?: React$1.ReactNode
+  closeThreshold?: number | undefined
+  container?: HTMLElement | null | undefined
+  defaultOpen?: boolean | undefined
+  direction?: "top" | "bottom" | "left" | "right" | undefined
+  disablePreventScroll?: boolean | undefined
+  dismissible?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  fadeFromIndex?: number | undefined
+  fixed?: boolean | undefined
+  flick?: "step" | "project" | undefined
+  handleOnly?: boolean | undefined
+  keyboardExpands?: boolean | undefined
+  modal?: boolean | undefined
+  nested?: boolean | undefined
+  noBodyStyles?: boolean | undefined
+  nonce?: string | undefined
+  onAnimationEnd?: ((open: boolean) => void) | undefined
+  onClose?: (() => void) | undefined
+  onDrag?: ((event: React$1.PointerEvent, percentageDragged: number) => void) | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onRelease?: ((event: React$1.PointerEvent<HTMLDivElement>, open: boolean) => void) | undefined
+  onTravel?: ((revealedPx: number, progress: number, info: TravelInfo) => void) | undefined
+  open?: boolean | undefined
+  preventScrollRestoration?: boolean | undefined
+  repositionInputs?: boolean | undefined
+  scrollLockTimeout?: number | undefined
+  scrollbar?: "hidden" | "overlay" | "native" | undefined
+  setActiveSnapPoint?: ((snapPoint: VaulSnapPoint | null) => void) | undefined
+  setBackgroundColorOnScale?: boolean | undefined
+  shouldScaleBackground?: boolean | undefined
+  snapPoints?: ReadonlyArray<VaulSnapPoint> | undefined
+  snapToSequentialPoint?: boolean | undefined
+interface DrawerTitleProps
+  asChild?: boolean | undefined
+interface DrawerTriggerProps
+  asChild?: boolean | undefined
+value Footer: React$1.ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & React$1.RefAttributes<HTMLDivElement>>
+value Handle: React$1.ForwardRefExoticComponent<Omit<SheetHandleProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+value Root: ({ children, open: openProp, defaultOpen, onOpenChange, onOpenChangeComplete, actionsRef, detents, activeDetent: activeDetentProp, onActiveDetentChange, dismissible, escapeDismissible, backdropDismissible, nonce, themeColorDimming, onTravel, side, desktopSide, desktopBreakpoint: desktopBreakpointProp, modal, backgroundEffect, backgroundRef, scrollbar, largestUndimmedDetent, handleOnly, disableDrag, sequentialDetents, flick, closeThreshold, phantomScrollGuard, keyboardExpands, animationSpeed: animationSpeedProp, onRelease, }: SheetRootProps) => React$1.JSX.Element
+value Sheet: { Root: typeof Root; Trigger: import("react").ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Content: import("react").ForwardRefExoticComponent<Omit<SheetContentProps, "ref"> & import("react").RefAttributes<HTMLDivElement>>; Handle: import("react").ForwardRefExoticComponent<Omit<SheetHandleProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Title: import("react").ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & import("react").RefAttributes<HTMLHeadingElement>>; Description: import("react").ForwardRefExoticComponent<Omit<SheetDescriptionProps, "ref"> & import("react").RefAttributes<HTMLParagraphElement>>; Close: import("react").ForwardRefExoticComponent<Omit<SheetCloseProps, "ref"> & import("react").RefAttributes<HTMLButtonElement>>; Footer: import("react").ForwardRefExoticComponent<Omit<SheetFooterProps, "ref"> & import("react").RefAttributes<HTMLDivElement>>; }
+interface SheetActions
+  close: () => void
+  open: () => void
+  snapTo: (detent: DetentSpec) => void
+interface SheetCloseProps
+  asChild?: boolean | undefined
+interface SheetContentProps
+  aria-label?: string | undefined
+  asChild?: boolean | undefined
+  fill?: boolean | undefined
+interface SheetDescriptionProps
+  asChild?: boolean | undefined
+interface SheetFooterProps
+  asChild?: boolean | undefined
+interface SheetHandleProps
+  asChild?: boolean | undefined
+  variant?: "inside" | "floating" | "outside" | undefined
+interface SheetRootProps
+  actionsRef?: React$1.Ref<SheetActions> | undefined
+  activeDetent?: DetentSpec | undefined
+  animationSpeed?: number | undefined
+  backdropDismissible?: boolean | undefined
+  backgroundEffect?: "scale" | "parallax" | "none" | undefined
+  backgroundRef?: React$1.RefObject<HTMLElement | null> | undefined
+  children?: React$1.ReactNode
+  closeThreshold?: number | undefined
+  defaultOpen?: boolean | undefined
+  desktopBreakpoint?: number | undefined
+  desktopSide?: "center" | Side | undefined
+  detents?: ReadonlyArray<DetentSpec> | undefined
+  disableDrag?: boolean | undefined
+  dismissible?: boolean | undefined
+  escapeDismissible?: boolean | undefined
+  flick?: "step" | "project" | undefined
+  handleOnly?: boolean | undefined
+  keyboardExpands?: boolean | undefined
+  largestUndimmedDetent?: DetentSpec | undefined
+  modal?: boolean | undefined
+  nonce?: string | undefined
+  onActiveDetentChange?: ((detent: DetentSpec) => void) | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  onRelease?: ((event: PointerEvent, willRemainOpen: boolean) => void) | undefined
+  onTravel?: ((revealedPx: number, progress: number, info: TravelInfo) => void) | undefined
+  open?: boolean | undefined
+  phantomScrollGuard?: boolean | undefined
+  scrollbar?: "hidden" | "overlay" | "native" | undefined
+  sequentialDetents?: boolean | undefined
+  side?: "center" | Side | undefined
+  themeColorDimming?: boolean | undefined
+interface SheetTitleProps
+  asChild?: boolean | undefined
+interface SheetTriggerProps
+  asChild?: boolean | undefined
+type Side = "top" | "bottom" | "left" | "right"
+type SonnerPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+interface SpringConfig
+  damping?: number | undefined
+  mass?: number | undefined
+  restDelta?: number | undefined
+  stiffness?: number | undefined
+  velocity?: number | undefined
+interface SpringCurve
+  durationMs: number
+  easing: string
+value Title: React$1.ForwardRefExoticComponent<Omit<SheetTitleProps, "ref"> & React$1.RefAttributes<HTMLHeadingElement>>
+interface ToastAction
+  label: React$1.ReactNode
+  onClick: (event: React$1.MouseEvent<HTMLButtonElement>) => void
+interface ToastClassnames
+  actionButton?: string | undefined
+  cancelButton?: string | undefined
+  closeButton?: string | undefined
+  content?: string | undefined
+  default?: string | undefined
+  description?: string | undefined
+  error?: string | undefined
+  icon?: string | undefined
+  info?: string | undefined
+  loader?: string | undefined
+  loading?: string | undefined
+  success?: string | undefined
+  title?: string | undefined
+  toast?: string | undefined
+  warning?: string | undefined
+interface ToastData
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  description?: React$1.ReactNode
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  icon?: React$1.ReactNode
+  id?: string | number | undefined
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  testId?: string | undefined
+  toasterId?: string | undefined
+interface ToastIcons
+  close?: React$1.ReactNode
+  error?: React$1.ReactNode
+  info?: React$1.ReactNode
+  loading?: React$1.ReactNode
+  success?: React$1.ReactNode
+  warning?: React$1.ReactNode
+type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+interface ToastPromiseData
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  description?: React$1.ReactNode | ((value: unknown) => React$1.ReactNode | Promise<React$1.ReactNode>)
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  error?: React$1.ReactNode | ((error: unknown) => React$1.ReactNode | ToastPromiseExtendedResult | Promise<React$1.ReactNode | ToastPromiseExtendedResult>)
+  finally?: (() => void) | undefined
+  icon?: React$1.ReactNode
+  id?: string | number | undefined
+  loading?: React$1.ReactNode
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  success?: React$1.ReactNode | ((data: T) => React$1.ReactNode | ToastPromiseExtendedResult | Promise<React$1.ReactNode | ToastPromiseExtendedResult>)
+  testId?: string | undefined
+  toasterId?: string | undefined
+interface ToastRecord
+  action?: ToastAction | undefined
+  cancel?: ToastAction | undefined
+  className?: string | undefined
+  classNames?: ToastClassnames | undefined
+  closeButtonAriaLabel?: string | undefined
+  createdAt: number
+  description?: React$1.ReactNode
+  dismissible?: boolean | undefined
+  duration?: number | undefined
+  icon?: React$1.ReactNode
+  id: string | number
+  jsx?: React$1.ReactNode
+  onAutoClose?: ((toast: ToastRecord) => void) | undefined
+  onDismiss?: ((toast: ToastRecord) => void) | undefined
+  position?: ToastPosition | undefined
+  style?: React$1.CSSProperties | undefined
+  testId?: string | undefined
+  title?: React$1.ReactNode
+  toasterId?: string | undefined
+  type: ToastType
+type ToastType = "default" | "success" | "error" | "warning" | "info" | "loading"
+value Toaster: ({ id, toasterId, position, theme, richColors, expand: forceExpand, visibleToasts: visibleToastsProp, closeButton, duration: durationProp, gap, offset, swipeDirections, toastOptions, icons, className, style, containerAriaLabel, hotkey, nonce, sonnerCompat, }: ToasterProps) => React$1.ReactPortal | null
+interface ToasterProps
+  className?: string | undefined
+  closeButton?: boolean | undefined
+  containerAriaLabel?: string | undefined
+  duration?: number | undefined
+  expand?: boolean | undefined
+  gap?: number | undefined
+  hotkey?: ReadonlyArray<string> | undefined
+  icons?: ToastIcons | undefined
+  id?: string | undefined
+  nonce?: string | undefined
+  offset?: string | number | undefined
+  position?: ToastPosition | undefined
+  richColors?: boolean | undefined
+  sonnerCompat?: boolean | undefined
+  style?: React$1.CSSProperties | undefined
+  swipeDirections?: ReadonlyArray<SwipeDirection> | undefined
+  theme?: "light" | "dark" | "system" | undefined
+  toastOptions?: Omit<ToastData, "id" | "toasterId"> | undefined
+  toasterId?: string | undefined
+  visibleToasts?: number | undefined
+interface TravelInfo
+  progressAtDetents: ReadonlyMap<number, number>
+  range: readonly [number, number]
+value Trigger: React$1.ForwardRefExoticComponent<Omit<SheetTriggerProps, "ref"> & React$1.RefAttributes<HTMLButtonElement>>
+type VaulSnapPoint = string | number
+value injectStylesInto: (root: ShadowRoot, nonce?: string) => void
+value injectToastStylesInto: (root: ShadowRoot, nonce?: string) => void
+value isSupported: () => boolean
+value spring: (config?: SpringConfig) => SpringCurve
+value toast: ToastFn
+value useSonner: () => { toasts: ToastRecord[]; }
+value useToasts: () => { toasts: ToastRecord[]; }
+
+# scrollsheet/motion
+interface AnimateHandle
+  cancel: () => void
+  durationMs: number
+  finished: Promise<void>
+  settled: boolean
+  stop: () => { value: number; velocity: number; }
+  to: number
+interface ScrollAnimation
+  cancel: () => void
+  finished: Promise<boolean>
+type Side = "top" | "bottom" | "left" | "right"
+interface SideGeometry
+  axis: "x" | "y"
+  clientSizeProp: "clientHeight" | "clientWidth"
+  offsetSizeProp: "offsetHeight" | "offsetWidth"
+  recedeOrigin: string
+  scrollProp: "scrollTop" | "scrollLeft"
+  side: Side
+  sign: 1 | -1
+interface SpringConfig
+  damping?: number | undefined
+  mass?: number | undefined
+  restDelta?: number | undefined
+  stiffness?: number | undefined
+  velocity?: number | undefined
+interface SpringCurve
+  durationMs: number
+  easing: string
+value animate: (el: HTMLElement, prop: string, from: number, to: number, toCss: (value: number) => string, curve: SpringCurve, config: SpringConfig, extraChannels?: Record<string, (value: number) => string>) => AnimateHandle
+value animateScrollTo: (el: HTMLElement, target: number, durationMs: number, axis?: "x" | "y", suspendSnap?: boolean | (() => void)) => ScrollAnimation
+value geometryFor: (side: Side) => SideGeometry
+value mapScroll: (value: number, maxDetent: number, sign: 1 | -1) => number
+value recedeTransform: (geometry: SideGeometry, progress: number, scale: number) => string
+value sampleSpringAt: (config: SpringConfig, atMs: number) => { value: number; velocity: number; }
+value spring: (config?: SpringConfig) => SpringCurve
