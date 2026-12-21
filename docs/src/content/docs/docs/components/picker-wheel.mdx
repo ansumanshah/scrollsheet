@@ -83,7 +83,7 @@ keys, or a click.
 
 ## Haptics
 
-Each row that passes the selection band plays a short tick. Android uses the Vibration API.
+Rows passing the selection band play a short tick. Android uses the Vibration API.
 iOS has no vibration API, so the wheel toggles a hidden switch control, which plays the system
 tick on iOS 17.4 to 26.4. Newer iOS versions ignore a scripted toggle, so those iPhones stay
 silent, as do desktop browsers. Pass `haptics={false}` to `PickerWheel` or `PickerSheet` to

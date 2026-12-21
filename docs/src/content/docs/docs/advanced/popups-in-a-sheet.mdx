@@ -58,5 +58,8 @@ some other element, add `data-scrollsheet-no-drag` to it.
 - Without native `<dialog>` support the sheet has no top layer and no `.scrollsheet-dialog`
   host. The ref resolves to `null`, and the library falls back to its own body portal, which is
   correct there.
+- Escape reaches the sheet unless the popup library stops it, so one press can close both. Most
+  libraries let you handle the popup's Escape event; stop it there if you want two presses.
+- This recipe is tested with a plain `createPortal` popup, not against each library above.
 - On a phone, consider the [mobile select](/docs/components/mobile-select/) for long lists. It
   opens a second sheet in place of a floating popup.

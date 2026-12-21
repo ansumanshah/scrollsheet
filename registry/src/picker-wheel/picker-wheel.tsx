@@ -36,6 +36,7 @@ function tick() {
     navigator.vibrate(8)
     return
   }
+  if (!navigator.maxTouchPoints) return
   const label = document.createElement("label")
   const input = document.createElement("input")
   input.type = "checkbox"
@@ -43,6 +44,8 @@ function tick() {
   label.style.display = "none"
   label.append(input)
   document.head.append(label)
+  // The synthetic click must not reach the page's own click handlers.
+  label.addEventListener("click", (event) => event.stopPropagation())
   label.click()
   label.remove()
 }
