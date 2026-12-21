@@ -1,0 +1,250 @@
+---
+import SeoPage from "../../layouts/SeoPage.astro";
+import DocExample from "../../components/DocExample.astro";
+import { Code } from "astro:components";
+import { spring } from "scrollsheet/motion";
+import { BUNDLE_SIZES, STYLESHEET_SIZES } from "../../lib/bundle-sizes.generated";
+
+const sheetKb = BUNDLE_SIZES.index.brotliKb.toFixed(1);
+const cssKb = STYLESHEET_SIZES.core.brotliKb.toFixed(1);
+
+// Same config the library ships for open and close (motion/spring.ts, SHEET_SPRING_CONFIG).
+const curve = spring({ stiffness: 380, damping: 38, mass: 1 });
+const stops = (curve.easing.match(/,/g)?.length ?? 0) + 1;
+const curveHead = curve.easing.split(",").slice(0, 6).join(",") + ", …)";
+
+const detents = `<Sheet.Root detents={[0.35, 0.7, "full"]}>`;
+
+const snapCss = `.scrollsheet-track {
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+}
+.scrollsheet-snap {
+  position: absolute;
+  height: 1px;
+  scroll-snap-align: start;
+}`;
+
+const snapJs = `const stops = dismissible ? [0, ...resolved.map((d) => d.height)] : resolved.map((d) => d.height);
+for (const height of stops) {
+  const stop = document.createElement("div");
+  stop.className = "scrollsheet-snap";
+  stop.style[posProp] = \`\${mapScroll(height, maxDetent, geometry.sign)}px\`;
+  stop.setAttribute("aria-hidden", "true");
+  canvas.appendChild(stop);
+}`;
+
+const dialogJs = `if ("showModal" in dialog) {
+  if (ctx.modal) dialog.showModal();
+  else dialog.show();
+}`;
+
+const springUse = `import { spring } from "scrollsheet/motion";
+
+const { easing, durationMs } = spring({ stiffness: 380, damping: 38 });
+el.animate({ transform: ["translateY(100%)", "translateY(0)"] }, { easing, duration: durationMs });`;
+
+const hasDialog = `typeof HTMLDialogElement !== "undefined" && "showModal" in HTMLDialogElement.prototype`;
+
+const nested = `<div data-scrollsheet-nested-scroll style={{ overflowY: "auto", maxHeight: 300 }}>
+  {/* a long list */}
+</div>`;
+---
+
+<SeoPage
+  title="A bottom sheet with no drag code"
+  description="How scrollsheet builds a bottom sheet from a native dialog, CSS scroll-snap and a spring compiled to linear(), and where that design breaks."
+  h1="A bottom sheet with no drag code"
+  lede={`Most sheet libraries ship a gesture engine. scrollsheet lets the browser's scroller do the dragging, and the whole thing costs ${sheetKb} kB brotli. That choice has a price, and most of this post is the bill.`}
+  crumbs={[{ name: "A bottom sheet with no drag code", path: "/blog/no-drag-code" }]}
+>
+  <p>
+    A drag gesture on the web means pointer events, a velocity estimate, a rubber band past the
+    ends, a rule for when a release becomes a dismiss, and fixes for whichever browser disagrees.
+    Scrolling already does all of that, on the compositor, with the platform's own momentum. So the
+    sheet is a scroller, and the interesting work is making a scroller behave like a sheet.
+  </p>
+
+  <h2>Detents are snap stops</h2>
+  <p>
+    You give the sheet heights: <code>{detents}</code>. Each one resolves to pixels
+    (<code>internal/detents.ts</code> accepts fractions of the viewport, <code>"320px"</code>,
+    <code>"content"</code> and <code>"full"</code>), then gets de-duplicated and sorted. The engine
+    plants one empty one-pixel element per height inside a scroll container.
+  </p>
+  <Code code={snapJs} lang="ts" theme="vitesse-dark" />
+  <p>The CSS does the rest. The track is a scroller and every sentinel is a snap target.</p>
+  <Code code={snapCss} lang="css" theme="vitesse-dark" />
+  <p>
+    Release a finger and the browser picks the nearest stop. No velocity code runs on that path
+    because the browser already has some. When the dialog is dismissible, <code>0</code> is a stop
+    too, so scrolling to the end of the track is what closing is.
+  </p>
+  <DocExample
+    name="snap-heights"
+    caption="Drag between three stops. On a touch screen this is a native scroll. With a mouse it is the pointer path described below."
+  />
+
+  <h2>The dialog supplies focus and the top layer</h2>
+  <p>
+    The panel lives inside a real <code>&lt;dialog&gt;</code>, opened like this:
+  </p>
+  <Code code={dialogJs} lang="ts" theme="vitesse-dark" />
+  <p>
+    <code>showModal()</code> puts the sheet in the top layer, so there is no z-index fight with
+    whatever your app does. It also makes the page behind inert, traps focus, wires Escape and
+    returns focus on close. Those are the parts of a modal that libraries tend to reimplement and get
+    subtly wrong for screen readers. Here they are the browser's problem.
+  </p>
+
+  <h2>Springs, sampled into linear()</h2>
+  <p>
+    Opening and closing is a spring. CSS has no spring, but <code>linear()</code> takes a list of
+    points and draws straight lines between them. So <code>motion/spring.ts</code> solves the damped
+    spring in closed form, samples it, and drops every point that a straight line between its
+    neighbours already predicts to within 0.0015.
+  </p>
+  <p>
+    The sheet's own config (stiffness 380, damping 38, mass 1) compiles to a {curve.durationMs} ms
+    curve with {stops} stops, and it begins <code>{curveHead}</code>. The simulation runs once. After
+    that the browser animates a transform with no JavaScript on the frame path.
+  </p>
+  <Code code={springUse} lang="ts" theme="vitesse-dark" />
+  <p>
+    Tap close mid-open and the new leg is seeded with the
+    current position and velocity, so the sheet reverses instead of jumping to a start point
+    (<code>internal/use-enter-exit-leg.ts</code>, <code>motion/spring-leg.ts</code>). The same{" "}
+    <code>spring()</code> is exported from <code>scrollsheet/motion</code>, which the library marks
+    experimental. This site uses it for its own buttons.
+  </p>
+
+  <h2>Where this breaks</h2>
+  <p>
+    A design that leans on the platform inherits the platform's gaps. Here are the five that cost
+    the most, in roughly the order a user hits them.
+  </p>
+
+  <h3>A mouse does not scroll</h3>
+  <p>
+    Touch drags a scroller. A mouse does not: press and move on a scroll container selects text, and
+    only the wheel moves it. A scroll-snap sheet is dead to a desktop pointer unless you add the
+    thing the design set out to avoid. So I added a pointer engine anyway.{" "}
+    <code>internal/use-drag-engine.ts</code> handles mouse input on every side, modal or not. Touch
+    and pen use it only when the track cannot take native scroll, which is the non-modal case, where
+    the track is <code>pointer-events: none</code>.
+  </p>
+  <p>
+    The hard part is text selection. A mouse press on panel content cannot be a drag yet, because it
+    might be the start of selecting a paragraph. So the engine arms the press, captures the pointer
+    so a narrow side drawer does not lose the move stream, and decides in <code>pointermove</code>.
+    A press on the handle commits at once. So does grabbing a sheet that is still animating.
+  </p>
+  <p>
+    The title of this post is a slight lie, then. The desktop path has plenty of drag code. Touch is
+    the part with none.
+  </p>
+  <p>
+    One more failure needed its own guard: a button release the browser never reports, after focus
+    loss or in devtools. The engine checks <code>event.buttons === 0</code> on the next move and ends
+    the session. Without it the sheet follows a cursor that has no button down.
+  </p>
+  <p>
+    The pointer path shares the track with everything else that scrolls it. When content changes
+    height, the sheet tweens to the new height on that same track. Until 1.4.0 the tween ran under
+    a held mouse and fought it. Now the drag wins: the tween is skipped, the sheet stays under the
+    pointer, and the release lands on the new height.
+  </p>
+  <p>
+    One case got past me. Hold the mouse still while the content more than doubles. The sheet now
+    sits below half of its new height, half is the dismiss threshold, and letting go closed it. A
+    reviewer found that after I had written the fix. The engine now remembers the height a drag
+    started at, and if it changed, only a 24 px pull toward closed dismisses.
+  </p>
+
+  <h3>Scrollers inside scrollers</h3>
+  <p>
+    The sheet is a scroller, and your content has a list that scrolls. You mark the inner one:
+  </p>
+  <Code code={nested} lang="tsx" theme="vitesse-dark" />
+  <p>
+    A swipe scrolls the list first. The library watches the marked element's top boundary
+    (<code>internal/use-nested-scroll.ts</code>) and, once the list is at its top, re-admits touch on
+    the track so the same swipe carries on as sheet travel through native scroll-snap. The marker is
+    opt-in because the feature is a lazy chunk. A sheet with no marked element never ships that code.
+  </p>
+  <p>
+    The cost is that the marker is something you have to know about. It is documented, but nothing in
+    the type system asks for it, and a long list inside a sheet is exactly the thing people build on
+    day one.
+  </p>
+
+  <h3>The iOS keyboard</h3>
+  <p>
+    This one took the longest. On iOS Safari the software keyboard shrinks <code>visualViewport</code>,
+    and Safari composites a snapshot of the scrolling layer into the gaps around its keyboard and
+    toolbars. Both break a sheet.
+  </p>
+  <p>
+    Detents are heights. If the viewport shrinks by the keyboard, every detent resolves about 40%
+    smaller and the sheet collapses on focus. So the track adds the keyboard inset back to its own
+    height (<code>--scrollsheet-vv-height</code> plus <code>--scrollsheet-keyboard-lift</code> in{" "}
+    <code>core.css</code>) and the panel rides above the keyboard instead.{" "}
+    <code>internal/use-keyboard-viewport.ts</code> publishes the inset as{" "}
+    <code>--scrollsheet-keyboard</code>, but only while a field that actually summons a keyboard has
+    focus. Without that gate, Safari's toolbar collapsing, a 40 to 60 px resize, reads as a keyboard
+    opening. A range input does not count, for the same reason.
+  </p>
+  <p>
+    The snapshot problem has a blunter fix. While a modal sheet is open on iOS the body is frozen
+    with <code>position: fixed</code> at the current scroll offset
+    (<code>internal/use-body-freeze.ts</code>), so no scrolled page content is left for Safari to
+    paint beside the sheet. It is the same move the older drawer libraries make, and it is a
+    workaround, not a fix. The scroll offset is restored when the last sheet closes.
+  </p>
+  <p>
+    This is not finished. The tests probe <code>visualViewport</code> in Playwright and run
+    Safari in the simulator, and neither reproduces Safari's momentum or the real keyboard animation
+    frame for frame. If your sheet has a text field, test it on a phone you can hold.
+  </p>
+
+  <h3>The browsers without dialog</h3>
+  <p>
+    Roughly 3% of browsers have no usable <code>&lt;dialog&gt;</code>: Opera Mini, some old in-app
+    web views, iOS 15.3 and earlier. The check is one line.
+  </p>
+  <Code code={hasDialog} lang="ts" theme="vitesse-dark" />
+  <p>
+    There, the sheet is not a sheet. <code>internal/fallback-sheet.tsx</code> renders a plain
+    fixed-position panel with a backdrop, tap to close, Escape and focus return. No detents, no drag,
+    no animation, no focus trap. I did not polyfill the top layer, because a z-index fight against
+    arbitrary app CSS is one the library would lose, and a half-built focus trap is worse for
+    screen-reader users than none. The promise is narrower: the content is reachable and a checkout
+    still completes. The 3% is the estimate in the source comments, not a measurement of your
+    traffic. Check your own analytics before deciding it does not matter.
+  </p>
+
+  <h3>A page cannot make an iPhone tick</h3>
+  <p>
+    A native wheel picker ticks under your thumb. Android gives a page{" "}
+    <code>navigator.vibrate</code>. Safari has no vibration API. The one workaround was to toggle a
+    hidden switch input from script, and iOS 26.5 ended it: the tick now plays only for a finger on
+    a real switch. So the picker wheel in the registry puts an invisible switch under each row. A
+    tap ticks on every iPhone from iOS 17.4. Scrolling ticks on Android and on iOS 17.4 to 26.4.
+    On a newer iPhone the wheel scrolls in silence, and a web page has no way around that.
+  </p>
+
+  <h2>What the trade buys</h2>
+  <p>
+    The default entry is {sheetKb} kB brotli, plus {cssKb} kB of stylesheet, with no dependencies.
+    Touch dragging, momentum and rubber banding run in the browser's scroller, and modal behaviour
+    comes from the platform. In exchange you carry a mouse path that has to out-guess text selection,
+    a marker attribute for nested lists, an iOS keyboard layer held together by measurements, a wheel
+    that is quiet on new iPhones, and a degraded mode for browsers that never got <code>&lt;dialog&gt;</code>.
+  </p>
+  <p>
+    If your users are mostly on phones with current browsers, that is a good trade. If they are
+    mostly on desktops, or you cannot accept the fallback, a JavaScript gesture engine is a
+    reasonable answer and the size argument is not worth much. Either way, send bug reports.
+  </p>
+</SeoPage>
