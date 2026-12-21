@@ -187,6 +187,7 @@ export default defineConfig({
             { slug: "docs/components/command-palette" },
             { slug: "docs/components/picker-wheel" },
             { slug: "docs/components/action-sheet" },
+            { slug: "docs/components/lightbox" },
           ],
         },
         { slug: "docs/reference/api" },

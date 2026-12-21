@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { ActionSheet } from "../../../registry/src/action-sheet/action-sheet";
 import { CommandPalette } from "../../../registry/src/command-palette/command-palette";
+import { LightboxGrid } from "../../../registry/src/lightbox/lightbox";
 import { DatePickerSheet, PickerSheet } from "../../../registry/src/picker-wheel/picker-wheel";
 import { MobileSelect } from "../../../registry/src/mobile-select/mobile-select";
 
@@ -45,6 +46,20 @@ const FRUIT_COLUMNS = [
   },
 ];
 
+// Inline SVG photos: the fixture server serves no static files, and an SVG
+// data URL decodes synchronously enough for the open morph's decode wait.
+const PHOTOS = ["#d9480f", "#2b8a3e", "#1864ab", "#862e9c"].map((fill, i) => ({
+  id: `photo-${i + 1}`,
+  src: `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="${fill}"/><text x="150" y="110" font-size="40" text-anchor="middle" fill="white">${i + 1}</text></svg>`,
+  )}`,
+  alt: `Sample photo ${i + 1}`,
+  width: 300,
+  height: 200,
+  title: `Photo ${i + 1}`,
+  description: `Swatch ${fill}`,
+}));
+
 function Fixtures() {
   // Child effects (the palette's window hotkey) run before this one, so the
   // flag means every listener is attached.
@@ -54,6 +69,7 @@ function Fixtures() {
   const [value, setValue] = React.useState<string | undefined>();
   const [ran, setRan] = React.useState("none");
   const [picked, setPicked] = React.useState("none");
+  const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [fruit, setFruit] = React.useState(["banana", "m"]);
   const [date, setDate] = React.useState<Date | null>(new Date(2024, 0, 31));
   const commands = React.useMemo(
@@ -136,6 +152,8 @@ function Fixtures() {
           locale="en-US"
           title="Birthday"
         />
+        <LightboxGrid items={PHOTOS} onIndexChange={(i) => setLightboxIndex(i)} />
+        <output data-testid="lightbox-index">{lightboxIndex ?? "none"}</output>
         <output data-testid="date-value">{date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}` : "none"}</output>
       </div>
     </main>
