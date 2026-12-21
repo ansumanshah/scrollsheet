@@ -11,12 +11,12 @@ export interface BundleSize {
 }
 
 export const BUNDLE_SIZES: Record<"index" | "drawer" | "dialog" | "toast" | "all" | "auto", BundleSize> = {
-  index: { brotliKb: 14.45 },
-  drawer: { brotliKb: 15.29 },
-  dialog: { brotliKb: 14.24 },
+  index: { brotliKb: 14.47 },
+  drawer: { brotliKb: 15.28 },
+  dialog: { brotliKb: 14.25 },
   toast: { brotliKb: 6.01 },
-  all: { brotliKb: 20.5 },
-  auto: { brotliKb: 17.94 },
+  all: { brotliKb: 20.52 },
+  auto: { brotliKb: 17.95 },
 };
 
 // The shipped stylesheets, brotli-compressed the same way. Consumers link these
