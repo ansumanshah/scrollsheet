@@ -167,6 +167,9 @@ jobs:
         if: needs.changes.outputs.browsers == 'true'
       - run: bun run test:e2e -- --project=${{ matrix.project }}
         if: needs.changes.outputs.browsers == 'true'
+      - name: Report tests that passed only on retry
+        if: always() && needs.changes.outputs.browsers == 'true'
+        run: bun scripts/report-flaky.ts
 
   docs:
     runs-on: ubuntu-latest
