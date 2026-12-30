@@ -29,11 +29,11 @@
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "^1.66.1",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "browserslist": "^4.29.6",
+    "browserslist": "^4.30.0",
     "bun-plugin-dts": "^0.4.0",
     "doiuse": "^6.0.6",
     "lightningcss": "^1.33.0",
